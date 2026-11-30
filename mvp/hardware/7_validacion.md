@@ -31,6 +31,13 @@ Pruebas hechas por Carlos Concha en el domicilio de un integrante del equipo y c
 
 **Evidencia:** captura de **Dispositivos** del 30 de noviembre con HUB-ESP32-003 «En línea», asociado al contenedor DEMO-Z01-EST01-PET, última lectura 0,968 kg (inestable), 136 lecturas en 24 h y sus últimas 15 lecturas. Es el ESP32 físico, no el simulador; el contenedor es DEMO porque la balanza no está validada.
 
+| Evidencia (30 nov) | Archivo |
+| :-- | :-- |
+| Electrónica conectada (ESP32, HX711, puente con resistencias y celda) | [hardware.jpg](../img/hardware.jpg) |
+| Celda en su soporte impreso en 3D | [celda con soporte.jpg](<../img/celda con soporte.jpg>) |
+| Dispositivos: HUB-ESP32-003 «En línea» y 136 lecturas en 24 h | [image.png](../img/image.png) |
+| Últimas 15 lecturas del ESP32 real (13:12 a 13:17) | [image1.png](../img/image1.png) |
+
 ---
 
 [← Volver al índice del MVP del hardware](README.md)
