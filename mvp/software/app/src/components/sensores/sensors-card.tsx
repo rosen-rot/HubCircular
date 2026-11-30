@@ -4,7 +4,7 @@ import { InfoTip } from "@/components/help/info-tip";
 import { Card, DemoBadge } from "@/components/ui/card";
 import type { ContainerSensorList } from "@/modules/devices/queries";
 import type { DeviceState } from "@/modules/devices/schema";
-import { FillMeter, SensorStateBadge } from "./sensor-status";
+import { SensorStateBadge } from "./sensor-status";
 
 const SUMMARY: { state: DeviceState; label: string }[] = [
   { state: "en_linea", label: "En línea" },
@@ -14,7 +14,7 @@ const SUMMARY: { state: DeviceState; label: string }[] = [
 ];
 
 /**
- * Tarjeta de Inicio: estado del sensor y llenado de los contenedores del origen elegido (real o DEMO, nunca juntos).
+ * Tarjeta de Inicio: estado del sensor de los contenedores del origen elegido (real o DEMO, nunca juntos).
  * Datos de sensor: informativos, no son captación.
  */
 export function SensorsCard({ data, demo, now, demoHref }: { data: ContainerSensorList; demo: boolean; now: Date; demoHref: string }) {
@@ -22,14 +22,11 @@ export function SensorsCard({ data, demo, now, demoHref }: { data: ContainerSens
   const withoutSensor = data.items.length - withSensor.length;
   const counts = new Map<DeviceState, number>();
   for (const i of withSensor) counts.set(i.sensor!.state, (counts.get(i.sensor!.state) ?? 0) + 1);
-  // Primero lo que requiere atención: desactualizados, luego en línea (más lleno primero), sin datos y revocados.
+  // Primero lo que requiere atención: desactualizados, luego en línea, sin datos y revocados.
   const order: Record<DeviceState, number> = { desactualizado: 0, en_linea: 1, sin_datos: 2, revocado: 3 };
   const rows = [...withSensor].sort((a, b) => {
     const d = order[a.sensor!.state] - order[b.sensor!.state];
-    if (d !== 0) return d;
-    const pa = a.fill.kind === "ok" ? a.fill.percent : -1;
-    const pb = b.fill.kind === "ok" ? b.fill.percent : -1;
-    return pb - pa || a.code.localeCompare(b.code);
+    return d !== 0 ? d : a.code.localeCompare(b.code);
   });
 
   return (
@@ -41,7 +38,7 @@ export function SensorsCard({ data, demo, now, demoHref }: { data: ContainerSens
             Sensores de contenedores {demo ? <DemoBadge /> : null}
             <InfoTip k="lectura_sensor" />
           </h2>
-          <p className="text-sm text-slate-700">Estado actual y llenado estimado. Son datos del sensor: no suman captación.</p>
+          <p className="text-sm text-slate-700">Estado actual y último contacto. Son datos del sensor: no suman captación.</p>
         </div>
         <Link href="/contenedores" className="text-sm font-semibold text-brand-700 underline">Ver contenedores</Link>
       </div>
@@ -71,22 +68,20 @@ export function SensorsCard({ data, demo, now, demoHref }: { data: ContainerSens
               </li>
             ) : null}
           </ul>
-          {/* Lista (no tabla): en teléfono cada contenedor se apila y el llenado queda a la vista sin desplazar. */}
+          {/* Lista (no tabla): en teléfono cada contenedor se apila sin desplazar. */}
           {/* Contenedor div (no párrafo): InfoTip usa un elemento details y no puede ir dentro de un párrafo. */}
           <div className="mt-1 flex flex-wrap items-center gap-x-4 text-xs text-slate-700">
             <span className="inline-flex items-center">¿Qué es el estado del sensor?<InfoTip k="estado_dispositivo" /></span>
-            <span className="inline-flex items-center">¿Qué es el llenado?<InfoTip k="llenado" /></span>
           </div>
-          <div className="mt-3 hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 border-b border-slate-200 pb-1.5 text-sm font-semibold text-slate-700 sm:grid" aria-hidden="true">
+          <div className="mt-3 hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3 border-b border-slate-200 pb-1.5 text-sm font-semibold text-slate-700 sm:grid" aria-hidden="true">
             <span>Contenedor</span>
             <span>Sensor</span>
-            <span>Llenado</span>
           </div>
           <ul className="divide-y divide-slate-100" aria-label="Sensores por contenedor">
             {rows.map((r) => (
               <li
                 key={r.containerId}
-                className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-3"
+                className="grid grid-cols-1 gap-2 py-2.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:gap-3"
                 data-testid="fila-sensor"
                 data-code={r.code}
               >
@@ -98,16 +93,9 @@ export function SensorsCard({ data, demo, now, demoHref }: { data: ContainerSens
                   <span className="sr-only">Sensor: </span>
                   <SensorStateBadge sensor={r.sensor} now={now} />
                 </div>
-                <div className="min-w-0">
-                  <span className="sr-only">Llenado: </span>
-                  <FillMeter fill={r.fill} compact />
-                </div>
               </li>
             ))}
           </ul>
-          {!data.capacitySupported ? (
-            <p className="mt-2 text-xs text-slate-700">El llenado no se muestra: la base de datos aún no tiene la migración de capacidad (0012).</p>
-          ) : null}
         </>
       )}
     </Card>

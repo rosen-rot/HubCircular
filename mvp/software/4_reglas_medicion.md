@@ -6,7 +6,7 @@
 
 | Nivel | Qué es | Dónde se ve | ¿Suma a los indicadores? |
 | :-- | :-- | :-- | :-- |
-| **Lectura del sensor** | Lo que envía el ESP32: peso total sobre la balanza, distancia, llenado y calidad. Se guarda tal como llega. | **Dispositivos** (estado, último contacto, última lectura y últimas 15 lecturas). En Inicio y Contenedores aparecen el estado del sensor y el llenado. | **No.** No crea pesajes, lotes ni movimientos. |
+| **Lectura del sensor** | Lo que envía el ESP32: peso total sobre la balanza y calidad. Se guarda tal como llega. | **Dispositivos** (estado, último contacto, última lectura y últimas 15 lecturas). En Inicio y Contenedores aparece el estado del sensor. | **No.** No crea pesajes, lotes ni movimientos. |
 | **Pesaje** | Lo registra una persona (administrador u operador) en **Registro**: bruto y tara; el neto lo calcula el servidor. | Historial, Lotes, Inicio y Tablero. | **Sí.** Crea un lote y suma a "Reciclable captado". |
 | **Movimiento** | Traslado, despacho, reutilización, rechazo, ajuste (solo administrador) o corrección, registrado por una persona. | Lotes, Movimientos y Tablero. | Descuenta o traslada saldo. Nunca vuelve a sumar captación. |
 
@@ -20,7 +20,7 @@ La propia pantalla Dispositivos lo indica: *"Las lecturas de los sensores son da
 | :-- | :-- |
 | Leer la celda de carga y esperar a que la lectura se **estabilice**. | Validar el mensaje y la credencial del dispositivo. |
 | Enviar el peso solo si cambió, más un latido cada 30 s. | Guardar la lectura sin modificarla y actualizar el último contacto. |
-| Medir el nivel de llenado. | Calcular el llenado en litros cuando el contenedor tiene capacidad registrada, y el estado del sensor. |
+| — | Calcular el estado del sensor (en línea, desactualizado, sin datos o revocado). |
 
 ## 4.3 Diseño no implementado: ingresos y retiros detectados
 

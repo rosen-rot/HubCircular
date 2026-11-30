@@ -23,7 +23,7 @@ async function login(page: Page, who: keyof typeof USERS) {
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const reading = (over: Record<string, unknown> = {}) => ({
   schemaVersion: 1, deviceId: "E2E-ESP32-001", messageId: crypto.randomUUID(), measuredAt: new Date().toISOString(),
-  weightGrams: 4250, distanceMm: 180, fillPercent: 65.0, quality: "stable", firmwareVersion: "sim-0.1.0", ...over,
+  weightGrams: 4250, quality: "stable", firmwareVersion: "sim-0.1.0", ...over,
 });
 
 async function sql<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
@@ -99,11 +99,11 @@ test.describe("dispositivos e ingesta IoT (simulada)", () => {
 
     expect((await api.post(url, { data: reading() })).status()).toBe(401);
     expect((await api.post(url, { headers: hdr("hcd_" + "x".repeat(43)), data: reading() })).status()).toBe(401);
-    expect((await api.post(url, { headers: hdr(token), data: reading({ fillPercent: 130 }) })).status()).toBe(400);
+    expect((await api.post(url, { headers: hdr(token), data: reading({ weightGrams: 2_000_000 }) })).status()).toBe(400);
     expect((await api.post(url, { headers: { ...hdr(token), "content-type": "text/plain" }, data: JSON.stringify(reading()) })).status()).toBe(415);
     expect((await api.post(url, { headers: hdr(token), data: reading({ deviceId: "OTRO-DISPOSITIVO" }) })).status()).toBe(403);
     // 429 con Retry-After y cabeceras de seguridad presentes
-    const sec = await api.post(url, { headers: hdr(token), data: reading({ quality: "sensor_error", weightGrams: null, distanceMm: null, fillPercent: null }) });
+    const sec = await api.post(url, { headers: hdr(token), data: reading({ quality: "sensor_error", weightGrams: null }) });
     expect(sec.status()).toBe(202);
     expect(sec.headers()["content-security-policy"]).toBeTruthy();
     expect(sec.headers()["cache-control"]).toBe("no-store");

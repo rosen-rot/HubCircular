@@ -9,8 +9,8 @@
 | `deviceId` | Debe ser el código del dispositivo dueño del token (si no, `403 device_mismatch`). Sin distinguir mayúsculas. |
 | `Idempotency-Key` | **Opcional**; si se envía debe ser igual a `messageId` (si no, 400). La idempotencia real es por `(dispositivo, messageId)`. |
 | Cuerpo | JSON estricto, máximo 2 048 bytes; campos desconocidos → 400. `firmwareVersion` opcional (1–32 caracteres). |
-| Rangos | `weightGrams` entero 0–1 000 000 (puede ser `null`); `distanceMm` entero 0–10 000 (`null` si falla); `fillPercent` 0–100 con hasta 2 decimales (`null` permitido); valores negativos o fuera de rango → 400. |
-| Calidad | `sensor_error` exige peso, distancia y llenado `null`; `uncalibrated` exige peso `null`. Los nulos se guardan como NULL (nunca como cero). |
+| Rangos | `weightGrams` entero 0–1 000 000 (puede ser `null`); valores negativos o fuera de rango → 400. Por compatibilidad con firmware anterior se toleran `distanceMm` y `fillPercent` solo si vienen en `null` (se ignoran). |
+| Calidad | `sensor_error` exige peso `null`; `uncalibrated` exige peso `null`. Los nulos se guardan como NULL (nunca como cero). |
 | Reloj | `measuredAt` con más de 5 min en el futuro o más de 7 días atrás: se guarda lo informado, `clock_ok=false` y se usa la hora del servidor como momento efectivo. `received_at` siempre es del servidor. |
 | Respuestas | `202 {accepted, readingId, duplicate}` · `400 reading_invalid` · `401 device_token_invalid` (con `WWW-Authenticate: Bearer`) · `403 device_revoked / device_mismatch / simulation_not_allowed` · `409 message_conflict` · `413` · `415` · `429 rate_limited` (más de 60 lecturas nuevas/min por dispositivo; `Retry-After: 60`) · `503` (BD no disponible; `Retry-After: 30`). Cuerpo de error: `{error:{code,message}}`; nunca incluye el token. |
 | Simulador | Firmware `sim-…`: solo aceptado en dispositivos DEMO (`403 simulation_not_allowed` en reales). |
@@ -38,8 +38,6 @@ Payload de ejemplo **SIMULADO**:
   "messageId": "a8a961b7-ae4d-4b72-a34b-d0a0d8d1ed51",
   "measuredAt": "2026-11-16T20:30:00Z",
   "weightGrams": 4250,
-  "distanceMm": 180,
-  "fillPercent": 65.0,
   "quality": "stable",
   "firmwareVersion": "0.1.0"
 }
@@ -47,12 +45,10 @@ Payload de ejemplo **SIMULADO**:
 
 ### Semántica
 - `weightGrams`: peso neto estimado del **contenido actual** si la tara/estructura ya está calibrada; si no está calibrado, `quality="uncalibrated"` y el campo puede ser `null`.
-- `distanceMm`: distancia de HC-SR04 al primer obstáculo detectado en mm; puede ser nula en caso de error.
-- `fillPercent`: estimación geométrica [0,100], no equivale a kilogramos ni volumen exacto; también puede ser `null`.
 - `quality`: `stable | unstable | uncalibrated | sensor_error` (enum provisional).
 - `measuredAt`: fecha del dispositivo, si hay reloj confiable; el servidor **siempre** asigna `receivedAt` para auditoría. Rechazar o marcar timestamps imposibles.
 - `messageId`: UUID único por evento; evitar colisiones al reiniciar y retransmitir.
-- Valores límites según calibración y capacidad; rechazar peso negativo no explicado, porcentaje fuera de rango y payloads excesivos. Distinguir corrección/calibración de lectura.
+- Valores límites según calibración; rechazar peso negativo no explicado, valores fuera de rango y payloads excesivos. Distinguir corrección/calibración de lectura.
 
 ### Respuestas previstas
 - `202 Accepted` con `{ "accepted": true, "readingId": "uuid", "duplicate": false }`.
@@ -74,7 +70,7 @@ La estructura final puede variar pero debe quedar documentada y versionada.
 - No aceptar mensajes de retiro/captación como una simple lectura de telemetría.
 
 ## Reglas de negocio de enlace
-El dashboard muestra peso actual y estado de llenado como datos de sensor. **Captación acumulada** cambia solo cuando el operador confirma ingreso/pesaje. El retiro documentado modifica inventario; un descenso de peso puede sugerir revisión pero no confirmar quién retiró, cuánto, ni a qué destino. No inferir reciclaje confirmado a partir de peso o distancia.
+El dashboard muestra el peso actual y el estado del sensor como datos de sensor. **Captación acumulada** cambia solo cuando el operador confirma ingreso/pesaje. El retiro documentado modifica inventario; un descenso de peso puede sugerir revisión pero no confirmar quién retiró, cuánto, ni a qué destino. No inferir reciclaje confirmado a partir del peso.
 
 ## Simulación
 Ver `docs/09-simulador-iot.md`. Mantener ejemplos de lecturas simuladas etiquetados y aislados de los reportes del piloto real.

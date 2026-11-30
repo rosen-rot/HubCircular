@@ -35,7 +35,7 @@ const GUIDE: { title: string; text: string; href?: string; link?: string }[] = [
   },
   {
     title: "Datos del sensor",
-    text: "El peso o el llenado que muestran los sensores son solo informativos: no reemplazan su pesaje ni suman a lo captado.",
+    text: "El peso que muestran los sensores es solo informativo: no reemplazan su pesaje ni suman a lo captado.",
   },
 ];
 

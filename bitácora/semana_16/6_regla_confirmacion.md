@@ -4,7 +4,7 @@ La semana 15 dejó abierta una pregunta: ¿un ingreso detectado por el sensor cu
 
 ## 6.1 Qué hace hoy la plataforma
 
-* Las lecturas del sensor son **datos informativos**. Se guardan y se muestran en **Dispositivos** (peso del sensor, distancia y llenado estimado) y, en Inicio y Contenedores, como estado del sensor y llenado, pero **no suman captación ni crean lotes**.
+* Las lecturas del sensor son **datos informativos**. Se guardan y se muestran en **Dispositivos** (peso del sensor y calidad) y, en Inicio y Contenedores, como estado del sensor, pero **no suman captación ni crean lotes**.
 * La captación cambia **solo cuando una persona confirma un pesaje en Registro** (bruto, tara y neto). Ese pesaje crea el lote y entra en los indicadores.
 
 Así lo indica la propia pantalla Dispositivos: *"Las lecturas de los sensores son datos informativos: no suman captación ni crean lotes. La captación cambia solo cuando una persona confirma un pesaje en Registro."*

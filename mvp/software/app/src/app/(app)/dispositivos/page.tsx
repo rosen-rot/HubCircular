@@ -28,11 +28,8 @@ const QUALITY_LABEL: Record<ReadingQuality, string> = {
   sensor_error: "Error de sensor",
 };
 
-const pct = (n: number) => `${n.toFixed(1).replace(".", ",")} %`;
 /** Un dato ausente se muestra como «—», nunca como cero. */
 const weightText = (r: DeviceReading) => (r.weightG === null ? "—" : formatKg(r.weightG));
-const distanceText = (r: DeviceReading) => (r.distanceMm === null ? "—" : `${r.distanceMm} mm`);
-const fillText = (r: DeviceReading) => (r.fillPercent === null ? "—" : pct(r.fillPercent));
 
 export default async function DispositivosPage({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
   const sp = await searchParams;
@@ -103,10 +100,8 @@ export default async function DispositivosPage({ searchParams }: { searchParams:
                 </p>
 
                 {d.last ? (
-                  <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4" data-testid="ultima-lectura">
+                  <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-2" data-testid="ultima-lectura">
                     <div className="min-w-0"><dt className="text-slate-600">Peso del sensor</dt><dd className="font-semibold tabular-nums">{weightText(d.last)}</dd></div>
-                    <div className="min-w-0"><dt className="text-slate-600">Distancia</dt><dd className="font-semibold tabular-nums">{distanceText(d.last)}</dd></div>
-                    <div className="min-w-0"><dt className="text-slate-600">Llenado estimado</dt><dd className="font-semibold tabular-nums">{fillText(d.last)}</dd></div>
                     <div className="min-w-0"><dt className="text-slate-600">Calidad</dt><dd className="font-semibold">{QUALITY_LABEL[d.last.quality]}</dd></div>
                   </dl>
                 ) : null}
@@ -150,8 +145,6 @@ export default async function DispositivosPage({ searchParams }: { searchParams:
                   <th scope="col" className="py-2 pr-3">Momento</th>
                   <th scope="col" className="py-2 pr-3">Dispositivo</th>
                   <th scope="col" className="py-2 pr-3 text-right">Peso</th>
-                  <th scope="col" className="py-2 pr-3 text-right">Distancia</th>
-                  <th scope="col" className="py-2 pr-3 text-right">Llenado</th>
                   <th scope="col" className="py-2">Calidad</th>
                 </tr>
               </thead>
@@ -166,8 +159,6 @@ export default async function DispositivosPage({ searchParams }: { searchParams:
                       {r.deviceCode} {r.dataOrigin === "demo" ? <DemoBadge /> : null}
                     </td>
                     <td className="whitespace-nowrap py-2 pr-3 text-right tabular-nums">{weightText(r)}</td>
-                    <td className="whitespace-nowrap py-2 pr-3 text-right tabular-nums">{distanceText(r)}</td>
-                    <td className="whitespace-nowrap py-2 pr-3 text-right tabular-nums">{fillText(r)}</td>
                     <td className="py-2">{QUALITY_LABEL[r.quality]}</td>
                   </tr>
                 ))}

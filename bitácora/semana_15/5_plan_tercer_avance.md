@@ -22,7 +22,7 @@
 
 ## 5.2 Después del tercer avance (antes de la feria)
 
-* Pruebas P4 y P5 en el hotspot que se usará en la feria, y pruebas H-P3, H-P4 y H-P5.
+* Pruebas P4 y P5 en el hotspot que se usará en la feria, y pruebas H-P3 y H-P4.
 * Ensayo del plan B: simulador y base de datos local en el notebook, sin internet.
 * Grabar un **video fechado** de una prueba real.
 

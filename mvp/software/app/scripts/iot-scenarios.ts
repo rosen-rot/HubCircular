@@ -13,8 +13,6 @@ export interface SimPayload {
   messageId: string;
   measuredAt: string;
   weightGrams: number | null;
-  distanceMm: number | null;
-  fillPercent: number | null;
   quality: string;
   firmwareVersion: string | null;
 }
@@ -61,8 +59,6 @@ function rng(seed: number): () => number {
   };
 }
 
-const CONTAINER_DEPTH_MM = 400; // altura ficticia del contenedor simulado
-
 function base(ctx: ScenarioCtx, over: Partial<SimPayload> & { secondsAgo?: number }): SimPayload {
   const { secondsAgo = 0, ...rest } = over;
   return {
@@ -71,21 +67,16 @@ function base(ctx: ScenarioCtx, over: Partial<SimPayload> & { secondsAgo?: numbe
     messageId: (ctx.newId ?? randomUUID)(),
     measuredAt: new Date(ctx.now.getTime() - secondsAgo * 1000).toISOString(),
     weightGrams: 4250,
-    distanceMm: 180,
-    fillPercent: 65,
     quality: "stable",
     firmwareVersion: SIM_FIRMWARE,
     ...rest,
   };
 }
 
-const fillFromWeight = (g: number) => Math.round(Math.min(100, (g / 5000) * 100) * 10) / 10;
-const distanceFromWeight = (g: number) => Math.round(CONTAINER_DEPTH_MM - (Math.min(g, 5000) / 5000) * (CONTAINER_DEPTH_MM - 60));
-
 function reading(ctx: ScenarioCtx, g: number, secondsAgo: number, quality = "stable"): SimStep {
   return {
     label: `peso ${g} g`,
-    payload: base(ctx, { weightGrams: g, distanceMm: distanceFromWeight(g), fillPercent: fillFromWeight(g), quality, secondsAgo }),
+    payload: base(ctx, { weightGrams: g, quality, secondsAgo }),
     expect: [202],
     expectDuplicate: false,
   };
@@ -102,7 +93,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         const g = Math.floor(r() * 31); // 0–30 g fluctuante
         return {
           label: `vacío ${g} g`,
-          payload: base(ctx, { weightGrams: g, distanceMm: CONTAINER_DEPTH_MM - Math.floor(r() * 5), fillPercent: 0, secondsAgo: (n - i) * 10 }),
+          payload: base(ctx, { weightGrams: g, secondsAgo: (n - i) * 10 }),
           expect: [202],
           expectDuplicate: false,
         };
@@ -154,8 +145,8 @@ export const SCENARIOS: Record<string, Scenario> = {
     outcome: "Se registra el estado sensor_error con valores vacíos; no se inventa un cero.",
     build: (ctx) => [
       {
-        label: "sensor_error con valores nulos",
-        payload: base(ctx, { weightGrams: null, distanceMm: null, fillPercent: null, quality: "sensor_error" }),
+        label: "sensor_error sin peso",
+        payload: base(ctx, { weightGrams: null, quality: "sensor_error" }),
         expect: [202],
         expectDuplicate: false,
       },
@@ -169,8 +160,8 @@ export const SCENARIOS: Record<string, Scenario> = {
   },
   fuera_de_rango: {
     title: "Dato fuera de rango",
-    outcome: "Rechazo 400 (fillPercent 130); no se guarda nada.",
-    build: (ctx) => [{ label: "fillPercent 130", payload: base(ctx, { fillPercent: 130 }), expect: [400] }],
+    outcome: "Rechazo 400 (peso de 2.000.000 g, sobre el máximo de 1.000.000 g); no se guarda nada.",
+    build: (ctx) => [{ label: "peso 2000000 g", payload: base(ctx, { weightGrams: 2_000_000 }), expect: [400] }],
   },
   token_invalido: {
     title: "Token desconocido",

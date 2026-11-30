@@ -17,7 +17,7 @@ El MVP es lo que el equipo **sí podrá demostrar** en la Feria Capstone (3 de d
 
 | Parte | Estado al 26 de noviembre |
 | :-- | :-- |
-| [MVP del Software](software/README.md) | 🟢 Plataforma publicada en https://hub-circular.vercel.app. Recibe lecturas de sensores (`POST /api/iot/v1/readings`); tiene la pantalla Dispositivos, muestra el estado del sensor en Inicio y Contenedores (el llenado solo aparece si un dispositivo lo envía; el prototipo no lo envía), e incluye un simulador. Migraciones hasta 0012 aplicadas en Supabase. Probada con datos DEMO. |
+| [MVP del Software](software/README.md) | 🟢 Plataforma publicada en https://hub-circular.vercel.app. Recibe lecturas de sensores (`POST /api/iot/v1/readings`); tiene la pantalla Dispositivos, muestra el estado del sensor en Inicio y Contenedores, e incluye un simulador. Migraciones hasta 0012 aplicadas en Supabase. Probada con datos DEMO. |
 | [MVP del Hardware](hardware/README.md) | 🟡 Electrónica montada (ESP32, HX711 y celda); soporte y mini basurero de demostración impresos en 3D. **Falta calibrar la balanza** y registrar las pruebas. |
 
 ```

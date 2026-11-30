@@ -14,16 +14,17 @@ export const readingSchema = z
     messageId: z.string().uuid(),
     measuredAt: z.string().datetime({ offset: true }),
     weightGrams: z.number().int().min(0).max(1_000_000).nullable(),
-    distanceMm: z.number().int().min(0).max(10_000).nullable(),
-    fillPercent: z.number().min(0).max(100).nullable(),
+    // Compatibilidad con firmware anterior: si vienen, deben ser null (la plataforma no los usa).
+    distanceMm: z.null().optional(),
+    fillPercent: z.null().optional(),
     quality: z.enum(READING_QUALITIES),
     firmwareVersion: z.string().min(1).max(32).nullable().optional(),
   })
   .strict()
   .superRefine((v, ctx) => {
     // Sin dato válido no se inventa un cero.
-    if (v.quality === "sensor_error" && (v.weightGrams !== null || v.distanceMm !== null || v.fillPercent !== null)) {
-      ctx.addIssue({ code: "custom", path: ["quality"], message: "sensor_error no puede traer valores de peso, distancia ni llenado." });
+    if (v.quality === "sensor_error" && v.weightGrams !== null) {
+      ctx.addIssue({ code: "custom", path: ["quality"], message: "sensor_error no puede traer peso." });
     }
     if (v.quality === "uncalibrated" && v.weightGrams !== null) {
       ctx.addIssue({ code: "custom", path: ["weightGrams"], message: "Sin calibrar, el peso debe ser null." });

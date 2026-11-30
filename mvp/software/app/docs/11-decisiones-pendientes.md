@@ -6,7 +6,6 @@
 | Responsables/roles y permisos reales | Administrador y operador mínimos | Hub |
 | Disponibilidad de balanza de referencia y calibración | Sin confirmar | Laboratorio / equipo |
 | Celda carga 50 kg (tres cables) + HX711 | **Recibidos**. La celda no tiene identificación visible; pinout/topología/capacidad real sin medir; conexión y calibración pendientes. Resistencias 1 kΩ compradas, retiro pendiente al 18-11-2026. | Equipo hardware |
-| Modelo exacto de ultrasónico | Kit incluye sensor; se supone HC-SR04 hasta verificar | Equipo hardware |
 | Contrato API IoT versión 1 | Propuesta en `04-contrato-api-iot.md` | Equipos de hardware/software |
 | Umbrales de alerta y qué hacer cuando ocurren | Parámetros de prueba, sujetos a piloto | Hub |
 | Evidencia de valorización y gestores disponibles | No confirmados | Hub |

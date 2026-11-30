@@ -31,7 +31,6 @@ Reglas que se mantuvieron: el origen real es el predeterminado y los datos DEMO 
 | CO₂ evitado, agua, árboles | Requiere factores de emisión validados; hoy sería una cifra inventada |
 | Valorización en CLP | Requiere precios/contrato con gestor (H-05) |
 | «Tasa de valorización» | Depende de la confirmación parcial del gestor (H-05) |
-| Llenado / ocupación / capacidad de contenedores | Requiere capacidad configurada y sensor (IoT, iteración 4+) |
 | Mapa de ubicaciones | No hay coordenadas ni requisito aprobado |
 | Alertas / campana | No hay reglas de alerta definidas |
 | Flujo solicitud → traslado → recepción → destino final con transportista | Requiere decisiones H-01/H-05; hoy el despacho es un movimiento con evidencia |

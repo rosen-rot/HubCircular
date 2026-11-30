@@ -2,7 +2,6 @@ import "server-only";
 import { withActor } from "@/lib/db";
 import type { Actor } from "@/modules/identity/types";
 import type { DataOrigin } from "@/modules/indicators/filters";
-import { fillView, type FillView } from "./fill";
 import { deviceState, type DeviceState, type ReadingQuality } from "./schema";
 
 export interface DeviceReading {
@@ -11,8 +10,6 @@ export interface DeviceReading {
   receivedAt: Date;
   clockOk: boolean;
   weightG: number | null;
-  distanceMm: number | null;
-  fillPercent: number | null;
   quality: ReadingQuality;
   firmwareVersion: string | null;
 }
@@ -62,8 +59,6 @@ interface Row {
   r_received_at: Date | null;
   r_clock_ok: boolean | null;
   r_weight_g: number | null;
-  r_distance_mm: number | null;
-  r_fill_percent: string | null;
   r_quality: ReadingQuality | null;
   r_firmware: string | null;
 }
@@ -83,7 +78,7 @@ export async function listDevices(actor: Actor, now: Date = new Date()): Promise
                 (select count(*)::int from hc.sensor_readings x where x.device_id = d.id and x.received_at > now() - interval '24 hours' and x.quality = 'sensor_error') as sensor_errors_24h,
                 (select count(*)::int from hc.sensor_readings x where x.device_id = d.id and x.received_at > now() - interval '24 hours' and not x.clock_ok) as clock_issues_24h,
                 r.id as r_id, r.effective_at as r_effective_at, r.received_at as r_received_at, r.clock_ok as r_clock_ok,
-                r.weight_g as r_weight_g, r.distance_mm as r_distance_mm, r.fill_percent::text as r_fill_percent,
+                r.weight_g as r_weight_g,
                 r.quality as r_quality, r.firmware_version as r_firmware
            from hc.devices d
            join hc.containers c on c.id = d.container_id
@@ -120,8 +115,6 @@ export async function listDevices(actor: Actor, now: Date = new Date()): Promise
                 receivedAt: r.r_received_at,
                 clockOk: r.r_clock_ok ?? true,
                 weightG: r.r_weight_g,
-                distanceMm: r.r_distance_mm,
-                fillPercent: r.r_fill_percent === null ? null : Number(r.r_fill_percent),
                 quality: r.r_quality,
                 firmwareVersion: r.r_firmware,
               }
@@ -145,11 +138,10 @@ export async function listRecentReadings(actor: Actor, limit = 15): Promise<Rece
     async (db) => {
       const { rows } = await db.query<{
         id: string; device_code: string; container_code: string; data_origin: DataOrigin;
-        effective_at: Date; received_at: Date; clock_ok: boolean; weight_g: number | null; distance_mm: number | null;
-        fill_percent: string | null; quality: ReadingQuality; firmware_version: string | null;
+        effective_at: Date; received_at: Date; clock_ok: boolean; weight_g: number | null; quality: ReadingQuality; firmware_version: string | null;
       }>(
         `select r.id, d.device_code, c.code as container_code, r.data_origin, r.effective_at, r.received_at, r.clock_ok,
-                r.weight_g, r.distance_mm, r.fill_percent::text as fill_percent, r.quality, r.firmware_version
+                r.weight_g, r.quality, r.firmware_version
            from hc.sensor_readings r
            join hc.devices d on d.id = r.device_id
            join hc.containers c on c.id = r.container_id
@@ -166,8 +158,6 @@ export async function listRecentReadings(actor: Actor, limit = 15): Promise<Rece
         receivedAt: r.received_at,
         clockOk: r.clock_ok,
         weightG: r.weight_g,
-        distanceMm: r.distance_mm,
-        fillPercent: r.fill_percent === null ? null : Number(r.fill_percent),
         quality: r.quality,
         firmwareVersion: r.firmware_version,
       }));
@@ -177,7 +167,7 @@ export async function listRecentReadings(actor: Actor, limit = 15): Promise<Rece
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Estado del sensor y llenado por contenedor (Inicio y Contenedores). Datos de SENSOR: no son captación ni KPIs.
+// Estado del sensor por contenedor (Inicio y Contenedores). Datos de SENSOR: no son captación ni KPIs.
 // ---------------------------------------------------------------------------------------------------
 export interface ContainerSensor {
   containerId: string;
@@ -187,20 +177,16 @@ export interface ContainerSensor {
   zoneName: string;
   dataOrigin: DataOrigin;
   fullyActive: boolean;
-  capacityL: number | null;
   sensor: {
     deviceCode: string;
     state: DeviceState;
     lastSeenAt: Date | null;
     staleAfterMinutes: number;
-    last: { effectiveAt: Date; fillPercent: number | null; weightG: number | null; quality: ReadingQuality } | null;
+    last: { effectiveAt: Date; weightG: number | null; quality: ReadingQuality } | null;
   } | null;
-  fill: FillView;
 }
 
 export interface ContainerSensorList {
-  /** false si la base aún no tiene la migración 0012 (capacidad): entonces nunca se muestra llenado. */
-  capacitySupported: boolean;
   items: ContainerSensor[];
 }
 
@@ -212,13 +198,11 @@ interface ContainerSensorRow {
   zone_name: string;
   data_origin: DataOrigin;
   fully_active: boolean;
-  capacity_l: number | null;
   device_code: string | null;
   revoked_at: Date | null;
   last_seen_at: Date | null;
   stale_after_minutes: number | null;
   r_effective_at: Date | null;
-  r_fill: string | null;
   r_weight_g: number | null;
   r_quality: ReadingQuality | null;
 }
@@ -236,12 +220,6 @@ export async function listContainerSensors(
   return withActor(
     actor.userId,
     async (db) => {
-      // Degradación segura: sin la migración 0012 la columna no existe y la vista sigue funcionando, sin llenado.
-      const cap = await db.query<{ ok: boolean }>(
-        `select exists (select 1 from pg_attribute
-                         where attrelid = 'hc.containers'::regclass and attname = 'capacity_l' and not attisdropped) as ok`,
-      );
-      const capacitySupported = cap.rows[0]?.ok === true;
       const where: string[] = [];
       const params: unknown[] = [];
       if (opts.origin) {
@@ -252,9 +230,8 @@ export async function listContainerSensors(
       const { rows } = await db.query<ContainerSensorRow>(
         `select c.id, c.code, m.name as material_name, s.name as station_name, z.name as zone_name, c.data_origin,
                 (c.active and s.active and z.active and m.active) as fully_active,
-                ${capacitySupported ? "c.capacity_l" : "null::int"} as capacity_l,
                 d.device_code, d.revoked_at, d.last_seen_at, d.stale_after_minutes,
-                r.effective_at as r_effective_at, r.fill_percent::text as r_fill, r.weight_g as r_weight_g, r.quality as r_quality
+                r.effective_at as r_effective_at, r.weight_g as r_weight_g, r.quality as r_quality
            from hc.containers c
            join hc.stations s on s.id = c.station_id
            join hc.zones z on z.id = s.zone_id
@@ -283,7 +260,6 @@ export async function listContainerSensors(
                 r.r_effective_at && r.r_quality
                   ? {
                       effectiveAt: r.r_effective_at,
-                      fillPercent: r.r_fill === null ? null : Number(r.r_fill),
                       weightG: r.r_weight_g,
                       quality: r.r_quality,
                     }
@@ -298,12 +274,10 @@ export async function listContainerSensors(
           zoneName: r.zone_name,
           dataOrigin: r.data_origin,
           fullyActive: r.fully_active,
-          capacityL: r.capacity_l,
           sensor,
-          fill: fillView({ capacityL: r.capacity_l, sensor }),
         };
       });
-      return { capacitySupported, items };
+      return { items };
     },
     { readOnly: true },
   );

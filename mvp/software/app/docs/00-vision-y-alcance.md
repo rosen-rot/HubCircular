@@ -17,8 +17,8 @@ Hub Providencia carece de un sistema consolidado de registro, medición y análi
 8. Exportación CSV básica, validaciones, pruebas y protocolo de medición del piloto.
 
 ## Integración IoT paralela (objetivo técnico, no bloqueo)
-- Un contenedor piloto: ESP32 + HX711 + celda de carga 50 kg + sensor ultrasónico tipo HC-SR04 si se confirma modelo.
-- Ingestar **telemetría de peso y distancia** autenticada; mostrar estado actual y último contacto.
+- Un contenedor piloto: ESP32 + HX711 + celda de carga 50 kg.
+- Ingestar **telemetría de peso** autenticada; mostrar estado actual y último contacto.
 - Hasta validar montaje/calibración, usar **simulador de mensajes IoT**. Primeros ingresos se confirman manualmente para evitar doble conteo.
 - Mostrar errores de sensor y lecturas atrasadas sin inventar resultados.
 

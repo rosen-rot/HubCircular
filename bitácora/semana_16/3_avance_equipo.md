@@ -7,8 +7,8 @@
   * se imprimió en 3D el **soporte** de la balanza y un **mini basurero de demostración** para la feria;
   * el firmware del ESP32 ya incluye el envío de lecturas por Wi-Fi a la plataforma ([firmware](../../mvp/hardware/firmware/)).
 * **Software (Carlos Concha):**
-  * **Iteración 4:** la plataforma recibe lecturas de sensores (`POST /api/iot/v1/readings`). Cada dispositivo tiene su propia credencial. Se agregó la pantalla **Dispositivos** (estado, último contacto, peso del sensor, llenado, calidad de la lectura y las últimas 15 lecturas; se actualiza al recargar la página) y un **simulador** por línea de comandos para la demo;
-  * **estado del sensor y llenado:** las pantallas Inicio y Contenedores muestran el último contacto del sensor y el porcentaje de llenado, cuando el contenedor tiene capacidad registrada;
+  * **Iteración 4:** la plataforma recibe lecturas de sensores (`POST /api/iot/v1/readings`). Cada dispositivo tiene su propia credencial. Se agregó la pantalla **Dispositivos** (estado, último contacto, peso del sensor, calidad de la lectura y las últimas 15 lecturas; se actualiza al recargar la página) y un **simulador** por línea de comandos para la demo;
+  * **estado del sensor:** las pantallas Inicio y Contenedores muestran el estado y el último contacto del sensor;
   * **Iteración 5:** pantalla de **oportunidades de mejora** y **guía del operador** en Ayuda.
 * **Integración y despliegue (26 de noviembre):** el trabajo de Carlos se juntó con el firmware del ESP32. Las migraciones 0011 y 0012 se aplicaron en Supabase, con respaldo previo. La plataforma quedó **publicada en Vercel**: https://hub-circular.vercel.app
 
@@ -17,7 +17,7 @@
 ## 3.2 ¿Cómo lo comprobamos?
 
 * **Software:** pruebas automáticas de punta a punta (97 de 97) y simulador contra Supabase (53 de 53). Detalle en [Pruebas, Datos y Fallas](4_pruebas_datos_fallas.md).
-* **Hardware:** primeras pruebas con la electrónica montada. La calibración y las pruebas formales H-P1 a H-P5 quedan pendientes.
+* **Hardware:** primeras pruebas con la electrónica montada. La calibración y las pruebas formales H-P1 a H-P4 quedan pendientes.
 
 ## 3.3 ¿Quién hará qué en la feria?
 

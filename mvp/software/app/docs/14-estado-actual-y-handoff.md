@@ -1,13 +1,17 @@
 # 14 · Estado real y traspaso entre agentes
 
-**Corte de información:** 24 de noviembre de 2026, Chile. Este documento distingue hechos verificados, pendientes y supuestos. Actualizar fecha cuando cambie el estado.
+**Corte de información:** 30 de noviembre de 2026, Chile. Este documento distingue hechos verificados, pendientes y supuestos. Actualizar fecha cuando cambie el estado.
 
 ## Software web
+**Corte 2026-11-30 (estado del sensor — ver `docs/28`):**
+- **Hecho y verificado en Windows + PostgreSQL 18 local temporal:** la interfaz muestra el estado del sensor sin distancia, llenado ni capacidad (Dispositivos, Contenedores, Inicio, glosario y ayuda); el contrato de lectura ya no incluye `distanceMm` ni `fillPercent` (se toleran solo en `null`); el simulador no los envía. **Vitest 439/439 (37 archivos)**, tsc/eslint limpios.
+- **Pendiente / no verificado:** Playwright no ejecutado (falta Chromium); cambio sin desplegar.
+
 **Corte 2026-11-24, noche (Iteración 5 — oportunidades de mejora y guía del operador — ver `docs/29`, ADR-031):**
 - **Hecho y verificado en Windows + PostgreSQL local de pruebas:** `/oportunidades` (menú «Oportunidades») con tres reglas explicables (acumulación prolongada, mediciones omitidas, contaminación frecuente), cada caso con umbral provisional, lo observado, sugerencia y evidencia enlazada; tarjeta en Inicio; «Guía rápida del operador» en Ayuda. Real y DEMO separados, ámbito por zona, solo lectura, **sin migración**. **Vitest 452/452 (38 archivos), Playwright 103/103**.
 - **Pendiente:** acordar los umbrales con el Hub (`docs/11`); **prueba con usuarios reales** (pauta en `docs/29` §5); sin notificaciones ni historial de alertas. Todo en la rama `feat/estado-sensor-llenado`, sin fusionar a `main`.
 
-**Corte 2026-11-24, tarde (estado del sensor y llenado en Inicio y Contenedores — ver `docs/28`, ADR-030):**
+**Corte 2026-11-24, tarde (estado del sensor en Inicio y Contenedores — ver `docs/28`, ADR-030):**
 - **Hecho y verificado en Windows + PostgreSQL 18 local temporal:** migración **0012** (capacidad opcional `capacity_l` por contenedor + `admin_set_container_capacity`, solo administrador, auditada); `/contenedores` con columnas Capacidad, Sensor y Llenado y formulario de capacidad para el administrador; tarjeta «Sensores de contenedores» en `/inicio` que respeta el origen real/DEMO. El llenado solo aparece con capacidad y dato (nunca «0 %» inventado); desactualizado se marca en gris. **Vitest 437/437 (36 archivos)**, **Playwright 97/97** (con axe-core; requiere `DB_SSL=disable` en la terminal en este Windows porque el `.env` trae el TLS de Supabase), tsc/eslint/build limpios, revisión en navegador a escritorio y 375 px sin errores de consola. La telemetría sigue sin crear captación (probado).
 - **Pendiente / no verificado:** **0012 NO aplicada en Supabase** (aprobación del usuario; sin ella la app funciona allí sin llenado y con aviso); `next dev` sin revisar; sin hardware (firmware sin tocar).
 
@@ -86,7 +90,6 @@
 | HX711 | Recibido, placa con pines no soldados según fotos. | Requiere conexiones fiables; sin prueba eléctrica hasta ahora. |
 | Celda de carga comercial 50 kg | Recibida, 3 cables (rojo, negro, blanco), sin marcación visible. | **No se ha medido su resistencia ni confirmado pinout o capacidad real**; probablemente medio puente, no cuatro cables. |
 | Resistencias 1 kΩ | Compradas el 18-11-2026; retiro anunciado para el 19-11-2026. | Tipo, tolerancia, valores reales y compatibilidad pendientes de confirmar. |
-| Sensor ultrasónico | Previsto en kit / proyecto. | No conectado ni probado. Cuidar voltaje de ECHO hacia ESP32. |
 | Plataforma mecánica 50 kg | No hay montaje validado. | No probar con 50 kg sin verificación estructural y metrológica. |
 
 ## Decisiones firmes y supuestos

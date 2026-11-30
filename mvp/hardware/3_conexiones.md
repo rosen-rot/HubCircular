@@ -2,9 +2,7 @@
 
 > Antes de conectar, confirmar el modelo de cada módulo y que los pines estén disponibles en el shield. **Todos los módulos comparten GND.**
 
-![Diagrama de conexiones del MVP: celda de carga, HX711, ESP32 y HC-SR04](assets/diagrama_conexiones.png)
-
-> El HC-SR04 del diagrama **no se conecta**: el sensor de llenado se descartó el 30 de noviembre (ver 3.3).
+![Diagrama de conexiones del MVP: celda de carga, HX711 y ESP32](assets/diagrama_conexiones.png)
 
 ## 3.1 HX711 → ESP32
 
@@ -28,45 +26,18 @@ Esta tabla corresponde a una celda de **4 cables**. La celda recibida tiene **3 
 
 Los colores pueden variar según el fabricante: hay que confirmarlos con la hoja de datos de la celda recibida. Si el peso aumenta en negativo al cargar la celda, se invierten A+ y A− (o el signo del factor de calibración).
 
-## 3.3 Sensor ultrasónico HC-SR04 → ESP32
-
-> **Descartado (30 nov 2026):** el equipo decidió no trabajar con el sensor de llenado. Esta sección se conserva como referencia; el firmware lo tiene desactivado (`USAR_ULTRASONICO 0`) y envía `distanceMm` y `fillPercent` en `null`.
-
-| Pin HC-SR04 | Conexión |
-| :-- | :-- |
-| VCC | 5 V (pin VIN o 5V del ESP32, alimentado por USB) |
-| GND | GND común |
-| TRIG | GPIO 5 |
-| ECHO | GPIO 34, **a través del divisor de voltaje** |
-
-El ECHO entrega unos 5 V y las entradas del ESP32 solo toleran 3,3 V:
-
-```
-ECHO ──[1 kΩ]──┬── GPIO 34
-               │
-             [2 kΩ]
-               │
-              GND
-```
-
-Voltaje en el GPIO 34: 5 V × 2 / (1 + 2) ≈ **3,33 V**. El GPIO 34 es solo de entrada, lo que sirve para ECHO.
-
-Si el sensor recibido es una versión de 3,3 V (por ejemplo, HC-SR04P o RCWL-1601), se puede alimentar con 3V3 y no necesita divisor.
-
-## 3.4 Resumen de pines
+## 3.3 Resumen de pines
 
 | GPIO | Uso |
 | :-- | :-- |
-| 2 | LED integrado (estado, H6) |
-| 5 | TRIG del ultrasónico (no se usa) |
+| 2 | LED integrado (estado, H5) |
 | 18 | SCK del HX711 |
 | 19 | DT del HX711 |
-| 34 | ECHO del ultrasónico (con divisor; no se usa) |
 
-## 3.5 Alimentación
+## 3.4 Alimentación
 
 * **Desarrollo:** cable USB al notebook.
-* **Feria:** cargador USB de 5 V (H7). No se usa la batería de 9 V.
+* **Feria:** cargador USB de 5 V (H6). No se usa la batería de 9 V.
 
 ---
 

@@ -4,7 +4,7 @@ import { Client } from "pg";
 import { PASSWORDS } from "../helpers/db";
 import { deviceTokenPrefix, hashDeviceToken, newDeviceToken } from "../../src/modules/devices/token";
 
-/** Revisión de diseño con datos simulados: estado del sensor y llenado (solo con capacidad) en Inicio y Contenedores. */
+/** Estado del sensor en Inicio y Contenedores, con datos simulados DEMO. */
 const adminUrl = process.env.TEST_DATABASE_URL ?? "postgres://postgres@127.0.0.1:54329/postgres";
 const dbUrl = adminUrl.replace(/\/[^/]*$/, "/hc_e2e");
 
@@ -42,7 +42,7 @@ let before: { w: string; b: string; m: string };
 
 test.describe.configure({ mode: "serial" });
 
-test.describe("estado del sensor y llenado (datos simulados DEMO)", () => {
+test.describe("estado del sensor (datos simulados DEMO)", () => {
   test.beforeAll(async ({ baseURL }) => {
     before = await business();
     const [c] = await sql<{ id: string }>("select id from hc.containers where code = $1", [CODE]);
@@ -57,22 +57,22 @@ test.describe("estado del sensor y llenado (datos simulados DEMO)", () => {
       headers: { authorization: `Bearer ${token}` },
       data: {
         schemaVersion: 1, deviceId: DEVICE, messageId: crypto.randomUUID(), measuredAt: new Date().toISOString(),
-        weightGrams: 3100, distanceMm: 210, fillPercent: 72, quality: "stable", firmwareVersion: "sim-0.1.0",
+        weightGrams: 3100, quality: "stable", firmwareVersion: "sim-0.1.0",
       },
     });
     expect(r.status()).toBe(202);
     await api.dispose();
   });
 
-  test("Contenedores: sensor en línea y, sin capacidad, no muestra llenado", async ({ page }) => {
+  test("Contenedores: sensor en línea; sin columnas de capacidad ni llenado", async ({ page }) => {
     await login(page, "admin");
     await page.goto("/contenedores");
-    await expect(page.getByTestId("aviso-llenado")).toContainText("no suman captación");
+    await expect(page.getByTestId("aviso-sensor")).toContainText("no suma captación");
     const row = page.locator(`[data-testid="fila-contenedor"][data-code="${CODE}"]`);
     await expect(row.getByTestId("estado-sensor")).toHaveAttribute("data-state", "en_linea");
     await expect(row.getByTestId("estado-sensor")).toContainText("En línea");
-    await expect(row.getByTestId("llenado")).toHaveText("Sin capacidad definida");
-    await expect(row).not.toContainText("72 %");
+    await expect(page.getByRole("columnheader", { name: /Llenado|Capacidad/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Guardar capacidad" })).toHaveCount(0);
     // Un contenedor sin dispositivo dice «Sin sensor» (se busca en la BD: otras pruebas crean dispositivos)
     const free = await sql<{ code: string }>("select c.code from hc.containers c where not exists (select 1 from hc.devices d where d.container_id = c.id) order by c.code limit 1");
     if (free[0]) {
@@ -80,30 +80,7 @@ test.describe("estado del sensor y llenado (datos simulados DEMO)", () => {
     }
   });
 
-  test("el administrador define la capacidad y aparece el llenado con litros aproximados; vacío la quita", async ({ page }) => {
-    await login(page, "admin");
-    await page.goto("/contenedores");
-    await page.getByLabel("Contenedor", { exact: true }).selectOption({ label: `${CODE} · Cowork DEMO (DEMO)` });
-    // Decimales: el navegador frena el envío (pattern); el servidor también los rechaza (pruebas unitarias e integración).
-    await page.getByLabel("Capacidad (litros)").fill("12.5");
-    await page.getByRole("button", { name: "Guardar capacidad" }).click();
-    expect(await page.getByLabel("Capacidad (litros)").evaluate((el) => (el as HTMLInputElement).validity.patternMismatch)).toBe(true);
-    await expect(page).not.toHaveURL(/ok=capacidad/);
-
-    await page.getByLabel("Contenedor", { exact: true }).selectOption({ label: `${CODE} · Cowork DEMO (DEMO)` });
-    await page.getByLabel("Capacidad (litros)").fill("120");
-    await page.getByRole("button", { name: "Guardar capacidad" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Capacidad guardada" })).toBeVisible();
-    const row = page.locator(`[data-testid="fila-contenedor"][data-code="${CODE}"]`);
-    await expect(row.getByTestId("capacidad")).toHaveText("120 L");
-    await expect(row.getByTestId("llenado")).toHaveAttribute("data-kind", "ok");
-    await expect(row.getByTestId("llenado")).toContainText("72 %");
-    await expect(row.getByTestId("llenado")).toContainText("≈ 86 de 120 L");
-    const audit = await sql<{ n: string }>("select count(*) n from hc.audit_logs where entity = 'container' and action = 'set_capacity'");
-    expect(Number(audit[0]!.n)).toBeGreaterThanOrEqual(1);
-  });
-
-  test("Inicio: con DEMO muestra el sensor y el llenado; con datos reales no los mezcla", async ({ page }) => {
+  test("Inicio: con DEMO muestra el estado del sensor; con datos reales no los mezcla", async ({ page }) => {
     await login(page, "admin");
     await page.goto("/inicio?origin=demo");
     const card = page.getByTestId("tarjeta-sensores");
@@ -111,7 +88,7 @@ test.describe("estado del sensor y llenado (datos simulados DEMO)", () => {
     await expect(card.getByText("DEMO", { exact: true })).toBeVisible();
     const row = card.locator(`[data-testid="fila-sensor"][data-code="${CODE}"]`);
     await expect(row.getByTestId("estado-sensor")).toContainText("En línea");
-    await expect(row.getByTestId("llenado")).toContainText("72 %");
+    await expect(card).not.toContainText("Llenado");
     await expect(card.getByTestId("resumen-sensores")).toContainText("En línea:");
 
     await page.goto("/inicio");
@@ -121,26 +98,23 @@ test.describe("estado del sensor y llenado (datos simulados DEMO)", () => {
     await expect(real).not.toContainText(CODE);
   });
 
-  test("sensor desactualizado: se marca y el llenado queda en gris como último dato conocido", async ({ page }) => {
+  test("sensor desactualizado: se marca en Contenedores y en el resumen de Inicio", async ({ page }) => {
     await sql("update hc.devices set last_seen_at = now() - interval '2 hours' where device_code = $1", [DEVICE]);
     await login(page, "admin");
     await page.goto("/contenedores");
     const row = page.locator(`[data-testid="fila-contenedor"][data-code="${CODE}"]`);
     await expect(row.getByTestId("estado-sensor")).toHaveAttribute("data-state", "desactualizado");
     await expect(row.getByTestId("estado-sensor")).toContainText("Dato desactualizado");
-    await expect(row.getByTestId("llenado")).toHaveAttribute("data-stale", "true");
-    await expect(row.getByTestId("llenado")).toContainText("Último dato conocido");
     await page.goto("/inicio?origin=demo");
     await expect(page.getByTestId("tarjeta-sensores").getByTestId("resumen-sensores").locator('[data-state="desactualizado"]')).toContainText("1");
   });
 
-  test("operador y lector ven estado y llenado, pero no el formulario de capacidad", async ({ page }) => {
+  test("operador y lector ven el estado del sensor", async ({ page }) => {
     for (const who of ["operator", "reader"] as const) {
       await page.context().clearCookies();
       await login(page, who);
       await page.goto("/contenedores");
-      await expect(page.locator(`[data-testid="fila-contenedor"][data-code="${CODE}"]`).getByTestId("llenado")).toContainText("72 %");
-      await expect(page.getByRole("button", { name: "Guardar capacidad" })).toHaveCount(0);
+      await expect(page.locator(`[data-testid="fila-contenedor"][data-code="${CODE}"]`).getByTestId("estado-sensor")).toContainText("Dato desactualizado");
     }
   });
 
@@ -157,14 +131,7 @@ test.describe("estado del sensor y llenado (datos simulados DEMO)", () => {
     }
   });
 
-  test("quitar la capacidad oculta el llenado; la telemetría no creó pesajes, lotes ni movimientos", async ({ page }) => {
-    await login(page, "admin");
-    await page.goto("/contenedores");
-    await page.getByLabel("Contenedor", { exact: true }).selectOption({ label: `${CODE} · Cowork DEMO (DEMO) · 120 L` });
-    await page.getByLabel("Capacidad (litros)").fill("");
-    await page.getByRole("button", { name: "Guardar capacidad" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Capacidad quitada" })).toBeVisible();
-    await expect(page.locator(`[data-testid="fila-contenedor"][data-code="${CODE}"]`).getByTestId("llenado")).toHaveText("Sin capacidad definida");
+  test("la telemetría no creó pesajes, lotes ni movimientos", async () => {
     expect(await business()).toEqual(before);
   });
 });

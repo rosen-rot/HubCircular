@@ -2,7 +2,7 @@
 
 **Proyecto:** Gestión y Medición de Residuos Reciclables del Hub Providencia (Desafío 04 | Sostenibilidad)  
 **Equipo:** HubCircular  
-**Tecnología:** ESP32 DevKit + celda de carga + HX711 (el sensor ultrasónico de llenado se descartó el 30 de noviembre), programado en C/C++ con Arduino IDE  
+**Tecnología:** ESP32 DevKit + celda de carga + HX711, programado en C/C++ con Arduino IDE  
 **Alcance de la demo:** 1 contenedor construido por el equipo
 
 **Fecha de Emisión:** 10 de noviembre de 2026  

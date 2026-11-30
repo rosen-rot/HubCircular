@@ -5,7 +5,7 @@ El simulador sirve para probar la ingesta **antes** de validar y calibrar el HX7
 ## Casos simulados
 | Escenario | Lecturas | Resultado esperado |
 |---|---|---|
-| Contenedor vacío | peso 0–30 g fluctuante, distancia alta | Lectura visible, ninguna captación creada |
+| Contenedor vacío | peso 0–30 g fluctuante | Lectura visible, ninguna captación creada |
 | Depósito de material | 0 → 1500 g → 1498 g estable | Sugerir nuevo ingreso, pendiente de confirmación |
 | Peso estable repetido | 1500 g cada 10 s, 30 mensajes | No sumar 45 kg de captura |
 | Retiro parcial | 1500 → 500 g | Dato/alerta de cambio, retiro requiere confirmación de operador |
@@ -13,12 +13,12 @@ El simulador sirve para probar la ingesta **antes** de validar y calibrar el HX7
 | Mensaje alterado | mismo messageId, payload distinto | Conflicto explícito |
 | Sensor inválido | peso nulo, quality sensor_error | Registrar estado sin inventar cero |
 | Sin conexión | ausencia de lecturas durante umbral | Dashboard muestra dato antiguo/offline estimado |
-| Dato fuera de rango | fillPercent 130 | Rechazo 400 |
+| Dato fuera de rango | weightGrams 2 000 000 | Rechazo 400 |
 | Token revocado | bearer inválido | Rechazo 401/403 |
 
 ## Fixtures base
 - `deviceId = HUB-ESP32-001` solo en **ambiente de prueba**.
-- Valores ficticios de ejemplo `weightGrams=4250`, `distanceMm=180`, `fillPercent=65`.
+- Valor ficticio de ejemplo `weightGrams=4250`.
 - Nunca introducir datos de demostración en reportes ambientales reales.
 
 ## Implementación (2026-11-20)

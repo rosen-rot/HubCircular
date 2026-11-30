@@ -6,10 +6,10 @@ Se siguen los cinco pasos de validación vistos en la [clase 12](../../bitácora
 
 | Prueba | Resultado | Entorno | Evidencia |
 | :-- | :-- | :-- | :-- |
-| Pruebas unitarias y de integración (Vitest) | ✅ 452 de 452 | Windows + PostgreSQL 18 local, 26 nov | `app/docs/15` (26 nov) |
-| Pruebas de punta a punta, con revisión de accesibilidad (Playwright + axe) | ✅ 97 de 97, incluidas pantallas a 390 px de ancho | Windows 11, 24 nov | `app/docs/28` §4 |
+| Pruebas unitarias y de integración (Vitest) | ✅ 439 de 439 | Windows + PostgreSQL 18 local, 30 nov | `app/docs/15` (30 nov) |
+| Pruebas de punta a punta, con revisión de accesibilidad (Playwright + axe) | ✅ 103 de 103, incluidas pantallas a 390 px de ancho (corrida del 24 nov; no repetida tras los cambios del 30 nov) | Windows 11, 24 nov | `app/docs/15` (24 nov) |
 | Simulador enviando lecturas por HTTP (todos los escenarios) | ✅ 53 de 53 envíos con la respuesta esperada; 0 pesajes, lotes o movimientos creados | Aplicación local conectada a Supabase, 24 nov | `app/docs/27` §8 |
-| Mensajes con el formato exacto del firmware | ✅ 8 de 8 aceptados (estable, sin ultrasónico, en movimiento, sin calibrar, error del HX711, reintento duplicado) | Windows + PostgreSQL local, 26 nov | `app/docs/15` (26 nov) |
+| Mensajes con el formato exacto del firmware | ✅ 8 de 8 aceptados (estable, en movimiento, sin calibrar, error del HX711, reintento duplicado) | Windows + PostgreSQL local, 26 nov | `app/docs/15` (26 nov) |
 | Migraciones en Supabase | ✅ 0001–0012 aplicadas, con respaldo previo | Supabase, 24–26 nov | `app/docs/14` y `app/docs/15` |
 | Respaldo y restauración de la base | ✅ Respaldo real de Supabase restaurado en una base local | 19 nov | `app/docs/24` |
 

@@ -18,7 +18,7 @@ Probado con **datos ficticios** (etiquetados DEMO), no con mediciones reales del
 | **S6** | Ayuda | Guía del operador, glosario e íconos (i) con explicaciones. | ✅ Construido |
 | **S7** | Recibir lecturas del ESP32 | Endpoint `POST /api/iot/v1/readings`, autenticado con una credencial por dispositivo (ver [API](3_api_datos.md)). | ✅ Construido (probado con el simulador; falta registrar la prueba con el ESP32 real) |
 | **S8** | Detectar ingresos y retiros desde las lecturas | Convertir automáticamente las variaciones de peso en ingresos y retiros. | ❌ **No se implementa, por decisión.** Las lecturas son informativas y un pesaje solo cuenta cuando lo registra una persona (ver [Reglas](4_reglas_medicion.md)). |
-| **S9** | Estado del sensor | Pantalla **Dispositivos** con estado, último contacto, peso del sensor, distancia, llenado, calidad y últimas 15 lecturas. Estado y llenado también en Inicio y Contenedores (ver [Pantallas](5_dashboard.md)). | ✅ Construido, parcial: se actualiza **al recargar la página**, no en vivo, y no tiene botón para confirmar lecturas |
+| **S9** | Estado del sensor | Pantalla **Dispositivos** con estado, último contacto, peso del sensor, calidad y últimas 15 lecturas. El estado también aparece en Inicio y Contenedores (ver [Pantallas](5_dashboard.md)). | ✅ Construido, parcial: se actualiza **al recargar la página**, no en vivo, y no tiene botón para confirmar lecturas |
 | **S10** | Simulador | Script que envía lecturas por la misma API, para probar sin hardware y servir de plan B (ver [Simulador](6_simulador_plan_b.md)). | ✅ Construido |
 | **S11** | Oportunidades de mejora | Tres reglas: acumulación prolongada, mediciones omitidas y contaminación frecuente, cada una con su sugerencia. | ✅ Construido |
 

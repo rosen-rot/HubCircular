@@ -6,7 +6,7 @@ La plataforma está publicada en https://hub-circular.vercel.app (plan B: `http:
 
 | Menú | Quién la ve | Contenido |
 | :-- | :-- | :-- |
-| **Inicio** | Todos | Reciclable captado, pesajes, inventario actual y contenedores activos; medición de hoy, reparto por material, tendencia diaria, últimos pesajes, tarjeta de oportunidades y tarjeta **Sensores de contenedores** (estado y llenado, sin peso). Selector de datos reales o DEMO. |
+| **Inicio** | Todos | Reciclable captado, pesajes, inventario actual y contenedores activos; medición de hoy, reparto por material, tendencia diaria, últimos pesajes, tarjeta de oportunidades y tarjeta **Sensores de contenedores** (estado y último contacto, sin peso). Selector de datos reales o DEMO. |
 | **Registro** ("Nuevo pesaje") | Administrador y operador | Contenedor (se precarga desde el QR con `?container=`), peso bruto y tara en kg, vista previa del neto, fecha opcional, casilla "Contaminación visible" y observaciones. Cada pesaje crea un lote. |
 | **Lotes** | Todos | Lotes con saldo y línea de tiempo. Evidencia como referencia de texto (guía, certificado, correo, foto u otro; no se suben archivos). Verificación y corrección (solo administrador). |
 | **Movimientos** | Ver: todos. Registrar: administrador y operador | Traslado, despacho, reutilización, rechazo, ajuste (solo administrador) y corrección, con destino y evidencia. |
@@ -14,7 +14,7 @@ La plataforma está publicada en https://hub-circular.vercel.app (plan B: `http:
 | **Oportunidades** ("Oportunidades de mejora") | Todos | Reglas de acumulación prolongada, mediciones omitidas y contaminación frecuente, cada una con su sugerencia. |
 | **Historial** | Todos | Todos los pesajes, con detalle de cada uno. |
 | **Calendarios** | Administrador y operador | Mediciones esperadas y botón "Confirmar cero". |
-| **Contenedores** | Todos | Código, material, estación, zona, tara de referencia, capacidad (L), sensor y llenado. El catálogo viene de datos semilla; las altas y las imágenes QR quedan para la siguiente iteración. |
+| **Contenedores** | Todos | Código, material, estación, zona, tara de referencia y estado del sensor. El catálogo viene de datos semilla; las altas y las imágenes QR quedan para la siguiente iteración. |
 | **Dispositivos** | Ver: todos. Administrar: administrador | Ver la sección 5.2. |
 | **Destinos** | Administrador | Gestores o lugares a los que se envía el material. |
 | **Usuarios** | Administrador | Alta de usuarios y roles. |
@@ -28,7 +28,7 @@ La plataforma está publicada en https://hub-circular.vercel.app (plan B: `http:
 | **Aviso fijo** | "Las lecturas de los sensores son datos informativos: no suman captación ni crean lotes." |
 | **Nuevo dispositivo** (administrador) | Crear un dispositivo asociado a un contenedor y obtener su credencial (se muestra una sola vez). También se puede rotar o revocar la credencial. |
 | **Estado** | **En línea**, **Dato desactualizado** (sin lecturas durante más minutos que la tolerancia del dispositivo: 15 por defecto, configurable de 1 a 1440), **Sin datos aún** o **Revocado**. Muestra el último contacto. |
-| **Última lectura** | Peso del sensor (peso total sobre la balanza), distancia, llenado estimado y calidad (**Estable**, **Inestable**, **Sin calibrar** o **Error de sensor**). |
+| **Última lectura** | Peso del sensor (peso total sobre la balanza) y calidad (**Estable**, **Inestable**, **Sin calibrar** o **Error de sensor**). |
 | **Últimas lecturas** | Tabla con las últimas 15 lecturas y el conteo de las últimas 24 horas. |
 
 La pantalla **se actualiza al recargar la página**. No tiene botón para confirmar lecturas, ni muestra la señal Wi-Fi (RSSI).
@@ -36,7 +36,7 @@ La pantalla **se actualiza al recargar la página**. No tiene botón para confir
 ## 5.3 Reglas de presentación
 
 * Pesos en **kg con 3 decimales** (por ejemplo, "3,900 kg"); los datos se guardan en gramos enteros.
-* El llenado solo se muestra si el contenedor tiene capacidad registrada; sin dato no se muestra "0 %".
+* Un dato ausente se muestra como «—», nunca como cero.
 * Los datos de prueba llevan la etiqueta **DEMO** y no se mezclan con los reales (en Inicio se elige uno u otro).
 * Solo se muestran datos registrados: no se muestran cifras estimadas como CO₂ evitado o valor en pesos.
 

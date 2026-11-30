@@ -44,7 +44,7 @@
 | `docs/25-dashboard-y-cobertura-iteracion-3.md` | Iteración 3: tablero, definiciones de indicadores, calendarios, «cero confirmado», CSV y cómo aplicar 0010 |
 | `docs/26-rediseno-de-la-plataforma.md` | Rediseño de la interfaz (imágenes del Hub): qué se construyó, qué no y por qué, y verificación |
 | `docs/27-iteracion-4-ingesta-iot.md` | Iteración 4 (núcleo): ingesta IoT simulada, dispositivos, simulador, verificación, límites y cómo aplicarla/probarla |
-| `docs/28-estado-del-sensor-y-llenado.md` | Estado del sensor y llenado (solo con capacidad) en Inicio y Contenedores; migración 0012 |
+| `docs/28-estado-del-sensor.md` | Estado del sensor en Inicio y Contenedores |
 | `docs/29-iteracion-5-oportunidades-y-usabilidad.md` | Iteración 5: reglas de oportunidad de mejora, guía del operador y pauta de prueba con usuarios |
 | `docs/23-seguridad-previa-a-datos-reales.md` | Cabeceras, usuarios, Supabase Auth y lista de control antes de datos reales |
 | `docs/24-respaldos-y-restauracion.md` | Plan de respaldos, restauración y prueba de restauración |
@@ -90,6 +90,6 @@ Las pruebas de integración y E2E necesitan un PostgreSQL **local** con permiso 
 - HX711: recibido; conexión y lectura **pendientes**, pines por soldar según evidencia disponible.
 - Celda de carga: vendida como 50 kg, **tres cables**, probablemente medio puente; pinout y capacidad real sin medir, montaje no calibrado.
 - Resistencias 1 kΩ: compradas y pendientes de retiro al día siguiente; integración y valores sin comprobar.
-- Ultrasonido y Wi-Fi: **sin pruebas funcionales confirmadas**. API IoT v1 (`docs/04`, `docs/27`): implementada y probada **solo con el simulador** (PostgreSQL local: 415 pruebas Vitest, 90 E2E; Supabase: migración 0011 aplicada el 24-11-2026 y simulador 53/53); sin pruebas con el ESP32 ni HTTPS.
+- Wi-Fi: **sin pruebas funcionales confirmadas**. API IoT v1 (`docs/04`, `docs/27`): implementada y probada **solo con el simulador** (PostgreSQL local: 415 pruebas Vitest, 90 E2E; Supabase: migración 0011 aplicada el 24-11-2026 y simulador 53/53); sin pruebas con el ESP32 ni HTTPS.
 
 **Prioridad de interpretación:** ficha oficial → decisiones confirmadas/estado actual → documentación técnica → propuesta histórica → valores de ejemplo. Los datos simulados jamás equivalen a mediciones reales.

@@ -32,7 +32,7 @@ describe("credencial del dispositivo", () => {
 describe("contrato de lectura v1 (zod)", () => {
   const ok = {
     schemaVersion: 1, deviceId: "HUB-ESP32-001", messageId: "a8a961b7-ae4d-4b72-a34b-d0a0d8d1ed51", measuredAt: "2026-11-16T20:30:00Z",
-    weightGrams: 4250, distanceMm: 180, fillPercent: 65.0, quality: "stable", firmwareVersion: "0.1.0",
+    weightGrams: 4250, quality: "stable", firmwareVersion: "0.1.0",
   };
   it("acepta el ejemplo de docs/04", () => {
     expect(readingSchema.safeParse(ok).success).toBe(true);
@@ -40,7 +40,7 @@ describe("contrato de lectura v1 (zod)", () => {
   });
   it("rechaza fuera de rango, tipos, campos extra y combinaciones imposibles", () => {
     const bad: Record<string, unknown>[] = [
-      { fillPercent: 130 }, { fillPercent: -0.1 }, { weightGrams: -1 }, { weightGrams: 1.5 }, { weightGrams: 1_000_001 },
+      { fillPercent: 65 }, { distanceMm: 180 }, { fillPercent: 130 }, { weightGrams: -1 }, { weightGrams: 1.5 }, { weightGrams: 1_000_001 },
       { distanceMm: -1 }, { distanceMm: 10_001 }, { messageId: "x" }, { measuredAt: "mañana" }, { quality: "ok" }, { schemaVersion: 2 },
       { extra: true }, { deviceId: "ab" }, { weightGrams: "1" }, { quality: "sensor_error" }, { quality: "uncalibrated" },
     ];
@@ -49,6 +49,9 @@ describe("contrato de lectura v1 (zod)", () => {
   it("sensor_error con nulos y uncalibrated sin peso son válidos (nunca un cero inventado)", () => {
     expect(readingSchema.safeParse({ ...ok, quality: "sensor_error", weightGrams: null, distanceMm: null, fillPercent: null }).success).toBe(true);
     expect(readingSchema.safeParse({ ...ok, quality: "uncalibrated", weightGrams: null }).success).toBe(true);
+  });
+  it("firmware anterior: distancia y llenado en null se toleran", () => {
+    expect(readingSchema.safeParse({ ...ok, distanceMm: null, fillPercent: null }).success).toBe(true);
   });
 });
 
@@ -142,8 +145,8 @@ describe("escenarios del simulador (docs/09)", () => {
     expect(m!.payload.weightGrams).not.toBe(o!.payload.weightGrams);
     expect(m!.expect).toEqual([409]);
     const [e] = SCENARIOS.sensor_invalido!.build(ctx());
-    expect(e!.payload).toMatchObject({ quality: "sensor_error", weightGrams: null, distanceMm: null, fillPercent: null });
-    expect(SCENARIOS.fuera_de_rango!.build(ctx())[0]!.payload.fillPercent).toBe(130);
+    expect(e!.payload).toMatchObject({ quality: "sensor_error", weightGrams: null });
+    expect(SCENARIOS.fuera_de_rango!.build(ctx())[0]!.payload.weightGrams).toBe(2_000_000);
     expect(SCENARIOS.token_invalido!.build(ctx())[0]!.token).toMatch(/^hcd_[A-Za-z0-9_-]{43}$/);
   });
 });

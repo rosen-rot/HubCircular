@@ -12,7 +12,6 @@
 | Inventario [kg] | Saldo disponible por lote/ubicación en fecha de corte | No restar automáticamente retiros de otros períodos del total captado de solo un período |
 | Cobertura [%] | Occurrencias de medición válidamente completadas / programadas ×100 | Cero confirmado es completo; ausente no es cero |
 | Captación por jornada medida | Captación / número de jornadas efectivamente cubiertas | Comparabilidad depende del alcance y mismo material |
-| Nivel estimado [%] | Valor geométrico derivado de distancia calibrada | Indicador aproximado, distinto del peso |
 
 ### Cierre contable
 Para un **intervalo** de inventario: `stock_final = stock_inicial + captaciones + ajustes_positivos - salidas_finales - ajustes_negativos`, cuidando traslados internos que solo cambian ubicación. Un despacho de 9 kg de un lote de 12 kg deja saldo 3 kg, pero no significa que los 9 kg hayan sido reciclados.

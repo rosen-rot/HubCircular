@@ -6,8 +6,6 @@
 
 **Fecha de Emisión:** 26 de noviembre de 2026
 
-> **Nota (30 nov 2026):** después de esta sesión, el equipo decidió no trabajar con el sensor de llenado (HC-SR04). El contenedor solo mide peso; el firmware envía distancia y llenado en `null`.
-
 ---
 
 ## Contenido

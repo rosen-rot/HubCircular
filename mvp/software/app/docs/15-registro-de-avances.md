@@ -264,6 +264,10 @@
 - **0012 aplicada en Supabase** (26-11-2026, a pedido de Débora): respaldo previo OK (`db:backup`, 22 tablas, 153 filas, 11 migraciones; guardado fuera del repo); `db:migrate` con `CONFIRM_REMOTE_MIGRATION` → «Migraciones aplicadas: 0012»; `db:check` sin errores (12 migraciones, 0 pendientes, RLS en todas las tablas, `anon`/`authenticated` sin privilegios); `db:check:app` sin errores ni avisos.
 - Próxima acción: publicar esta rama en Vercel (Production Branch = `software/app`); crear el dispositivo real en `/dispositivos`; compilar y cargar el firmware (`mvp/hardware/4_firmware.md` §4.6).
 
+## 2026-11-30 — Estado del sensor sin distancia, llenado ni capacidad
+- La interfaz deja de mostrar distancia, llenado y capacidad (Dispositivos, Contenedores, Inicio, glosario y ayuda); el contrato de lectura ya no los incluye (se toleran en `null`, por compatibilidad). El simulador ya no los envía; `fuera_de_rango` usa un peso de 2 000 000 g. El firmware deja de enviarlos.
+- Pruebas: `tsc` y `eslint` sin errores; **Vitest 439/439** (37 archivos, PostgreSQL 18 local temporal en el puerto 54329). **Playwright no ejecutado** (falta Chromium en el equipo); `tests/e2e/sensores.spec.ts` y `dispositivos.spec.ts` se actualizaron.
+
 ## Plantilla para nuevos avances
 ### AAAA-MM-DD — [Título]
 - Agente / rama / commit:

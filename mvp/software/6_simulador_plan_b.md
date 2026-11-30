@@ -19,7 +19,7 @@
 | `duplicado` | Se guarda una sola lectura; el reintento responde `duplicate: true`. |
 | `alterado` | Conflicto 409: mismo `messageId` con contenido distinto. |
 | `sensor_invalido` | Se registra `sensor_error` con valores vacíos; no se inventa un cero. |
-| `fuera_de_rango` | Rechazo 400 (`fillPercent` = 130); no se guarda nada. |
+| `fuera_de_rango` | Rechazo 400 (`weightGrams` = 2.000.000, sobre el máximo); no se guarda nada. |
 | `token_invalido` | Rechazo 401: la credencial no corresponde a ningún dispositivo. |
 | `token_revocado` | Rechazo 403 (o 401 si la credencial fue rotada). |
 | `sin_conexion` | Envía una lectura y se detiene; tras la tolerancia del dispositivo, Dispositivos lo muestra como "Dato desactualizado". |

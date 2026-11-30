@@ -55,7 +55,7 @@ En la [semana 7](bitácora/semana_7/README.md) el equipo visitó el Hub Providen
 | Parte | Tecnología | Responsable | Estado |
 | :-- | :-- | :-- | :-- |
 | [MVP del Software](mvp/software/README.md) | Plataforma web Next.js + PostgreSQL (Supabase) | Carlos Concha | 🟢 Plataforma publicada en [hub-circular.vercel.app](https://hub-circular.vercel.app): pesajes, lotes, trazabilidad, indicadores y recepción de lecturas IoT (migraciones hasta 0012). Probada con datos DEMO |
-| [MVP del Hardware](mvp/hardware/README.md) | Celda de carga + HX711 + ESP32 (sin sensor de llenado desde el 30 nov) | Vicente Lizama | 🟡 Electrónica montada; soporte y mini basurero impresos en 3D; **falta calibrar la balanza** ([semana 16](bitácora/semana_16/README.md)) |
+| [MVP del Hardware](mvp/hardware/README.md) | Celda de carga + HX711 + ESP32 | Vicente Lizama | 🟡 Electrónica montada; soporte y mini basurero impresos en 3D; **falta calibrar la balanza** ([semana 16](bitácora/semana_16/README.md)) |
 
 ➡️ [Contrato entre hardware y software (API de lecturas)](mvp/software/3_api_datos.md) · [Conexiones](mvp/hardware/3_conexiones.md) · Validación: [software](mvp/software/7_validacion.md) / [hardware](mvp/hardware/7_validacion.md)
 

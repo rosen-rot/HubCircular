@@ -28,8 +28,6 @@ const reading = (over: Record<string, unknown> = {}) => ({
   messageId: crypto.randomUUID(),
   measuredAt: new Date().toISOString(),
   weightGrams: 4250,
-  distanceMm: 180,
-  fillPercent: 65.0,
   quality: "stable",
   firmwareVersion: "0.1.0",
   ...over,
@@ -41,7 +39,7 @@ const dbIngest = async (token: string, r: ReturnType<typeof reading>) => {
   try {
     await c.query("begin");
     const res = await c.query("select * from hc.iot_ingest_reading($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [
-      hashDeviceToken(token), r.deviceId, r.messageId, r.schemaVersion, r.measuredAt, r.weightGrams, r.distanceMm, r.fillPercent, r.quality, r.firmwareVersion,
+      hashDeviceToken(token), r.deviceId, r.messageId, r.schemaVersion, r.measuredAt, r.weightGrams, null, null, r.quality, r.firmwareVersion,
     ]);
     await c.query("commit");
     return res.rows[0] as { o_reading_id: string; o_duplicate: boolean };
@@ -208,8 +206,7 @@ describe("ingesta (BD)", () => {
     const res = await dbIngest(main.token, r);
     expect(res.o_duplicate).toBe(false);
     const row = (await db.admin.query("select * from hc.sensor_readings where id = $1", [res.o_reading_id])).rows[0];
-    expect(row).toMatchObject({ weight_g: 4250, distance_mm: 180, quality: "stable", clock_ok: true, data_origin: "demo", container_id: cartonId, firmware_version: "0.1.0" });
-    expect(Number(row.fill_percent)).toBe(65);
+    expect(row).toMatchObject({ weight_g: 4250, distance_mm: null, fill_percent: null, quality: "stable", clock_ok: true, data_origin: "demo", container_id: cartonId, firmware_version: "0.1.0" });
     expect(row.received_at).toBeInstanceOf(Date);
     const dev = (await db.admin.query("select last_seen_at, last_reading_id from hc.devices where id = $1", [main.deviceId])).rows[0];
     expect(dev.last_reading_id).toBe(res.o_reading_id);
@@ -254,7 +251,7 @@ describe("ingesta (BD)", () => {
 
   it("rechaza fuera de rango, mal formadas y combinaciones imposibles (respaldo de la validación de la API)", async () => {
     for (const bad of [
-      { fillPercent: 130 }, { fillPercent: -1 }, { weightGrams: -5 }, { weightGrams: 2_000_000 }, { distanceMm: -1 }, { distanceMm: 50_000 },
+      { weightGrams: -5 }, { weightGrams: 2_000_000 },
       { quality: "otra" }, { schemaVersion: 2 }, { quality: "sensor_error" }, { quality: "uncalibrated" },
     ]) {
       await expectErr(dbIngest(main.token, reading(bad)), "reading_invalid", "HC422");
@@ -368,6 +365,12 @@ describe("endpoint POST /api/iot/v1/readings", () => {
     }
     const k = await post(main.token, reading(), { "idempotency-key": crypto.randomUUID() });
     expect(k.status).toBe(400);
+  });
+
+  it("firmware anterior: distancia y llenado en null se aceptan; con valor, 400", async () => {
+    expect((await post(main.token, reading({ distanceMm: null, fillPercent: null }))).status).toBe(202);
+    expect((await post(main.token, reading({ distanceMm: 180 }))).status).toBe(400);
+    expect((await post(main.token, reading({ fillPercent: 65 }))).status).toBe(400);
   });
 
   it("sensor_error con valores null se acepta (no se inventa un cero)", async () => {

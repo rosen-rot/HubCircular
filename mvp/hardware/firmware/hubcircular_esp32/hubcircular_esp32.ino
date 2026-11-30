@@ -1,4 +1,4 @@
-// HubCircular · firmware del contenedor (ESP32 + HX711 + HC-SR04)
+// HubCircular · firmware del contenedor (ESP32 + HX711)
 // Envía lecturas a la plataforma: POST /api/iot/v1/readings (contrato docs/04 v1, ver mvp/hardware/4_firmware.md).
 //
 // Requisitos (Arduino IDE):
@@ -11,7 +11,6 @@
 //                parpadeo lento = el servidor rechazó la lectura (revisar Monitor serie: token, deviceId…)
 
 #include "config.h"
-#include "nivel.h"
 #include "peso.h"
 #include "red.h"
 
@@ -62,12 +61,6 @@ static void prepararLectura(const LecturaPeso& p) {
     return;
   }
 
-  LecturaNivel n = {false, 0, 0};
-#if USAR_ULTRASONICO
-  // Con error de la balanza el contrato exige que TODOS los valores vayan en null.
-  if (p.estado != EstadoPeso::Error) n = nivelLeer();
-#endif
-
   // Solo se envía un peso si es confiable; con error o sin calibrar va null (no se inventa un cero).
   bool conPeso = (p.estado == EstadoPeso::Estable || p.estado == EstadoPeso::Moviendose) && p.gramos >= 0;
 
@@ -81,10 +74,6 @@ static void prepararLectura(const LecturaPeso& p) {
   j += "\"";
   j += ",\"weightGrams\":";
   j += conPeso ? String(p.gramos) : String("null");
-  j += ",\"distanceMm\":";
-  j += n.ok ? String(n.distanciaMm) : String("null");
-  j += ",\"fillPercent\":";
-  j += n.ok ? String(n.llenadoPct, 1) : String("null");
   j += ",\"quality\":\"";
   j += (p.estado == EstadoPeso::Moviendose && !conPeso) ? "unstable" : calidadTexto(p.estado);
   // El contrato v1 es estricto (campos extra → 400): la señal Wi-Fi solo se muestra por Serial.
@@ -136,9 +125,6 @@ void setup() {
 #if USAR_BALANZA
   pesoIniciar(PIN_HX711_DT, PIN_HX711_SCK);
   if (!pesoCalibrada()) Serial.println("[peso] AVISO: balanza sin calibrar. Cargue el sketch 'calibracion' primero.");
-#endif
-#if USAR_ULTRASONICO
-  nivelIniciar(PIN_US_TRIG, PIN_US_ECHO, NIVEL_DIST_VACIO_MM, NIVEL_DIST_LLENO_MM);
 #endif
   redIniciar();
 }

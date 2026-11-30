@@ -25,7 +25,7 @@
 | RF-10 | Exportación | CSV con zona horaria/unidades explícitas y sin datos privados en vista pública |
 | RF-11 | Alertas | Regla explicable detecta al menos un caso con datos pertinentes |
 | RF-12 | Ingesta IoT | Autenticación por dispositivo, esquema validado, idempotencia, telemetría separada |
-| RF-13 | Estado IoT | Último contacto, peso y llenado estimado; señaliza dato desactualizado |
+| RF-13 | Estado IoT | Último contacto y peso; señaliza dato desactualizado |
 | RF-14 | Registro manual alternativo | Funciona con IoT desconectado |
 | RF-15 | Identificación QR | URL o código identifica estación/contenedor, jamás da privilegios |
 

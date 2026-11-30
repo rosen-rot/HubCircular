@@ -12,7 +12,7 @@ Cada prueba sigue los cinco pasos vistos en clase (función, indicador, criterio
 * **Durante:** fecha, responsable, condiciones y resultados.
 * **Después:** cálculo del indicador, fallas, cambios realizados y nueva prueba.
 
-Las pruebas definidas están en los planes de validación del [software](../../mvp/software/7_validacion.md) (P1 a P5) y del [hardware](../../mvp/hardware/7_validacion.md) (H-P1 a H-P5).
+Las pruebas definidas están en los planes de validación del [software](../../mvp/software/7_validacion.md) (P1 a P5) y del [hardware](../../mvp/hardware/7_validacion.md) (H-P1 a H-P4).
 
 ## 4.2 Datos obtenidos (con datos ficticios)
 
@@ -25,7 +25,7 @@ Las pruebas definidas están en los planes de validación del [software](../../m
 | Respaldo y restauración de la base de datos | ✅ Respaldo real restaurado en una base local | Supabase → local |
 | ESP32 | ✅ Programa de prueba cargado; responde por el monitor serie | Arduino IDE, Windows |
 
-> Estos datos muestran que **la plataforma funciona**, pero **no son mediciones de residuos**: todo lo registrado es ficticio y está etiquetado DEMO. Las pruebas de la balanza (H-P1 a H-P5) y del envío por Wi-Fi (P4 y P5) quedan para el tercer avance.
+> Estos datos muestran que **la plataforma funciona**, pero **no son mediciones de residuos**: todo lo registrado es ficticio y está etiquetado DEMO. Las pruebas de la balanza (H-P1 a H-P4) y del envío por Wi-Fi (P4 y P5) quedan para el tercer avance.
 
 ## 4.3 Fallas y problemas encontrados
 

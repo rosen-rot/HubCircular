@@ -19,15 +19,8 @@
 
 // --- Sensores (1 = conectado, 0 = no conectado) --------------------------------------------------
 #define USAR_BALANZA     1
-#define USAR_ULTRASONICO 0   // descartado (30 nov): el prototipo no usa sensor de llenado
 
 // --- Pines (mvp/hardware/3_conexiones.md) --------------------------------------------------------
 #define PIN_HX711_DT  19
 #define PIN_HX711_SCK 18
-#define PIN_US_TRIG   5
-#define PIN_US_ECHO   34   // a través del divisor de voltaje 1 kΩ / 2 kΩ
 #define PIN_LED       2
-
-// --- Geometría del contenedor para el % de llenado (medir con el contenedor montado) ------------
-#define NIVEL_DIST_VACIO_MM 400  // distancia del sensor al fondo con el contenedor vacío
-#define NIVEL_DIST_LLENO_MM 60   // distancia a la que se considera 100 % lleno

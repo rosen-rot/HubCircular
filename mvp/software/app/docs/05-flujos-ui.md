@@ -28,7 +28,7 @@
 - Tarjetas: captación neta, despachos, inventario pendiente, valorización respaldada (cuando exista).
 - Gráfico de captación por semana/material y distribución por material.
 - Filtros por fechas, zona y material; advertencia por períodos incompletos.
-- Datos de sensores separados: peso instantáneo, llenado estimado, última actualización y estado estable/erróneo.
+- Datos de sensores separados: peso instantáneo, última actualización y estado estable/erróneo.
 - Reglas de alerta con evidencia y recomendaciones cautelosas.
 - CSV y enlace a registros de soporte por KPI.
 

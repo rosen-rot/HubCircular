@@ -46,7 +46,7 @@ app/
     movements/          ← trazabilidad: movimientos y destinos
     indicators/ inicio/ ← tablero, cobertura y descarga de datos
     opportunities/      ← reglas de oportunidades de mejora
-    devices/            ← dispositivos, lecturas del ESP32 y llenado
+    devices/            ← dispositivos y lecturas del ESP32
   tests/{unit,integration,e2e}/
   scripts/              ← migraciones, respaldos, diagnóstico de la base y simulador IoT
 ```

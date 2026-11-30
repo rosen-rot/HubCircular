@@ -9,7 +9,7 @@ Al 26 de noviembre la **electrónica está montada** y están impresos el soport
 | **12 nov** | Primer avance concreto | Definición del MVP del hardware y compra de componentes. | ✅ Solo documentación y compras |
 | **19 nov** | Segundo avance | Componentes recibidos. ESP32 con programa de prueba funcionando por USB. | ✅ Cumplido (sin montaje) |
 | **26 nov** | Tercer avance | HX711 soldado, celda de 3 cables identificada y puente completado, balanza calibrada (H-P1, H-P2). ESP32 enviando lecturas por Wi-Fi a la plataforma. Montaje en el contenedor. | 🟡 Montado; calibración pendiente |
-| **1 dic** | Antes de la feria | Reinicios (H-P4) y 20 bolsas (H-P5). Alimentación USB sin notebook. Video fechado de una prueba real. | ⏳ |
+| **1 dic** | Antes de la feria | Reinicios (H-P3) y 20 bolsas (H-P4). Alimentación USB sin notebook. Video fechado de una prueba real. | ⏳ |
 | **3 dic** | Ensayo del pitch (mañana) y Feria Capstone (14:00–16:30) | Contenedor terminado y firmware congelado. | ⏳ |
 | **7 dic** | Informe final | Tablas de calibración y pruebas, fotos del montaje. | ⏳ |
 | **10 dic** | Evaluación ante comisión | Demo del contenedor. | ⏳ |

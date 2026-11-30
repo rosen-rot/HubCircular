@@ -21,8 +21,6 @@ Idempotency-Key: <mismo valor que messageId>   (opcional)
   "messageId": "a8a961b7-ae4d-4b72-a34b-d0a0d8d1ed51",
   "measuredAt": "2026-11-26T20:30:00Z",
   "weightGrams": 4250,
-  "distanceMm": 180,
-  "fillPercent": 65.0,
   "quality": "stable",
   "firmwareVersion": "1.0.0"
 }
@@ -35,8 +33,6 @@ Idempotency-Key: <mismo valor que messageId>   (opcional)
 | `messageId` | texto (UUID) | Sí | Único por mensaje. Si el ESP32 reintenta un envío, repite el mismo `messageId` y el servidor no lo guarda dos veces. |
 | `measuredAt` | fecha ISO | **Sí** | Hora del ESP32, obtenida por NTP (el firmware no envía hasta sincronizarla). Si es imposible, el servidor usa su propia hora; **siempre** registra la hora de llegada. |
 | `weightGrams` | entero o `null` | Sí | Peso estable en gramos. `null` si el sensor falla o no está calibrado. |
-| `distanceMm` | entero o `null` | Sí (puede ser `null`) | Distancia del HC-SR04 al contenido, en mm. El prototipo no usa este sensor: envía `null`. |
-| `fillPercent` | número 0–100 o `null` | Sí (puede ser `null`) | Llenado estimado. Es aproximado: no equivale a kilos. El prototipo envía `null`. |
 | `quality` | texto | Sí | `stable`, `unstable`, `uncalibrated` o `sensor_error`. |
 | `firmwareVersion` | texto | No | Versión del firmware. |
 
@@ -51,7 +47,7 @@ Idempotency-Key: <mismo valor que messageId>   (opcional)
 | `202` | Lectura aceptada: `{"accepted": true, "readingId": "…", "duplicate": false}` |
 | `202` | Reenvío del mismo mensaje: `{"accepted": true, "duplicate": true}` (no se guarda de nuevo) |
 | `409` | Mismo `messageId` con contenido distinto |
-| `400` | Datos inválidos (por ejemplo, `fillPercent` = 130) |
+| `400` | Datos inválidos (por ejemplo, `weightGrams` = 2000000) o campos desconocidos |
 | `401` / `403` | Clave inválida o dispositivo desactivado |
 | `429` | Más de 60 lecturas nuevas por minuto del mismo dispositivo |
 
