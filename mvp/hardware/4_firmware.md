@@ -1,6 +1,6 @@
 # 4. Firmware del ESP32
 
-**Código:** [`firmware/`](firmware/) · **Estado (30-11-2026):** la versión 1.0.0 envió lecturas aceptadas (HTTP 202) desde el ESP32 real. La versión **1.1.0** (tara al encender y a pedido, y seguimiento de cero) **compila**, pero **todavía no se ha probado en el ESP32**.  
+**Código:** [`firmware/`](firmware/) · **Estado (30-11-2026):** la versión 1.0.0 envió lecturas aceptadas (HTTP 202) desde el ESP32 real. La versión **1.1.0** agregó la tara al encender y a pedido, y el seguimiento de cero. La **1.2.0** agrega el registro periódico cada 10 minutos. Ambas **compilan**, pero **todavía no se han probado en el ESP32**.  
 **Entorno:** Arduino IDE, placa «ESP32 Dev Module» (núcleo esp32 de Espressif 3.x), C/C++.  
 **Bibliotecas:** «HX711 Arduino Library» (Bogdan Necula), que se instala desde el Gestor de bibliotecas. `WiFi`, `WiFiClientSecure`, `HTTPClient` y `Preferences` vienen incluidas en el núcleo ESP32.
 
@@ -12,7 +12,7 @@ cada 500 ms:
   2. Guardar en una ventana de las últimas 4 lecturas (2 s)
   3. ¿Estable? (máx − mín de la ventana < 20 g)
   4. ¿Cambió ≥ 50 g respecto al último peso enviado (y está estable)
-     o pasaron 30 s desde el último envío (latido)?
+     o pasaron 10 min desde el último envío (registro periódico; si la balanza se mueve, espera hasta 30 s a que se estabilice)?
        └─ sí → enviar la lectura
 ```
 
@@ -20,7 +20,7 @@ cada 500 ms:
 | :-- | :-- | :-- |
 | Ventana de estabilidad | 4 lecturas (2 s), variación < 20 g | Evita enviar el movimiento al depositar la bolsa. |
 | Cambio mínimo para enviar | 50 g | Umbral de ruido. |
-| Latido | 30 s | En **Dispositivos** el sensor pasa a «Dato desactualizado» si no hay contacto en los minutos de tolerancia del dispositivo (15 por defecto). |
+| Registro periódico (latido) | **10 min** (desde la 1.2.0; antes 30 s) | Alimenta la vista **Acumulación** (por hora y por día). En **Dispositivos** el sensor pasa a «Dato desactualizado» si no hay contacto en 15 min (tolerancia por defecto), así que 10 min alcanza. |
 
 Si el HX711 no responde, se envía `quality: "sensor_error"` sin peso. Si la balanza no está calibrada, se envía `quality: "uncalibrated"`.
 

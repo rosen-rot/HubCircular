@@ -31,9 +31,16 @@ La propia pantalla Dispositivos lo indica: *"Las lecturas de los sensores son da
 | Enviar el peso solo si cambió, más un latido cada 30 s. | Guardar la lectura sin modificarla y actualizar el último contacto. |
 | — | Calcular el estado del sensor (en línea, desactualizado, sin datos o revocado). |
 
-## 4.3 Diseño no implementado: ingresos y retiros detectados
+## 4.3 Acumulación estimada (vista «Acumulación», 30-11) y diseño no implementado
 
-Se conserva como referencia de las [reglas definidas para la solución 3](../../bitácora/semana_10/propuestas_de_solucion/solucion_3/4_registro_reglas.md). **Nada de esta sección existe en la plataforma**: no hay cálculo de diferencias, ni umbrales, ni "ingreso detectado" pendiente de confirmación, ni retiro automático.
+**Implementado solo como análisis.** La vista **Acumulación** (`/acumulacion`) recorre las lecturas **estables** de cada dispositivo y cuenta:
+* **depósito:** cada subida de 50 g o más respecto del último nivel contado;
+* **vaciado:** una bajada de 50 g o más que deja el contenedor con menos de 100 g;
+* **retiro:** una bajada de 50 g o más que no lo deja vacío.
+
+Con eso muestra el total estimado, la hora y el día con más depósitos, un mapa de calor (día × hora) y la serie diaria. **Es una estimación**: no suma a «Reciclable captado», no crea pesajes ni lotes, y real y DEMO no se mezclan. El firmware 1.2.0 envía una lectura cada 10 minutos para alimentarla. Para la presentación existe un historial **simulado** DEMO (`npm run iot:history`, ver [6_simulador_plan_b.md](6_simulador_plan_b.md)).
+
+**Sigue sin implementarse** el «ingreso detectado» pendiente de confirmación y el retiro automático: los indicadores oficiales siguen saliendo de los pesajes que confirma una persona. Se conserva como referencia de las [reglas definidas para la solución 3](../../bitácora/semana_10/propuestas_de_solucion/solucion_3/4_registro_reglas.md).
 
 ```
 acumulado = peso_total − tara

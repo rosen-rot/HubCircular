@@ -38,7 +38,7 @@ export function MaterialsDonut({ materials }: { materials: HomeMaterial[] }) {
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
       <svg viewBox="0 0 180 180" className="h-44 w-44 shrink-0" role="img" aria-label={`Reparto del reciclable captado por material. Total ${formatKg(total)}.`}>
         {arcs.length === 1 ? (
-          <circle cx={C} cy={C} r={R} fill="none" stroke={arcs[0]!.color} strokeWidth={SW}>
+          <circle cx={C} cy={C} r={R} pathLength={1} fill="none" stroke={arcs[0]!.color} strokeWidth={SW} className="hc-anim-draw">
             <title>{`${arcs[0]!.name}: ${formatKg(arcs[0]!.g)} (100 %)`}</title>
           </circle>
         ) : (
@@ -53,6 +53,10 @@ export function MaterialsDonut({ materials }: { materials: HomeMaterial[] }) {
                 stroke={a.color}
                 strokeWidth={SW}
                 strokeLinecap="butt"
+                pathLength={1}
+                className="hc-anim-draw"
+                // Cada arco empieza cuando termina el anterior: la dona se «dibuja» en una sola vuelta.
+                style={{ animationDuration: `${Math.max(150, Math.round((a.sweep / (Math.PI * 2)) * 1100))}ms`, animationDelay: `${Math.round(((a.start - arcs[0]!.start) / (Math.PI * 2)) * 1100)}ms`, animationTimingFunction: "linear" }}
               >
                 <title>{`${a.name}: ${formatKg(a.g)} (${pctText(pct(a.g))})`}</title>
               </path>
@@ -68,7 +72,7 @@ export function MaterialsDonut({ materials }: { materials: HomeMaterial[] }) {
               const oy = C + (R + SW / 2 + 1) * Math.sin(a.start);
               void x;
               void y;
-              return <line key={`g${a.key}`} x1={ix} y1={iy} x2={ox} y2={oy} stroke={SURFACE} strokeWidth={2} />;
+              return <line key={`g${a.key}`} x1={ix} y1={iy} x2={ox} y2={oy} stroke={SURFACE} strokeWidth={2} className="hc-anim-fade" style={{ animationDelay: "1100ms" }} />;
             })
           : null}
         <text x={C} y={C - 2} textAnchor="middle" className="fill-brand-900 text-[18px] font-bold">

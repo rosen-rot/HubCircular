@@ -16,7 +16,7 @@
 #include "peso.h"
 #include "red.h"
 
-#define FIRMWARE_VERSION "1.1.0"
+#define FIRMWARE_VERSION "1.2.0"
 
 // Botón de tara: por defecto el botón BOOT de la placa (GPIO 0). Se puede cambiar definiéndolo en config.h.
 #ifndef PIN_BOTON_TARA
@@ -25,7 +25,11 @@
 
 // (Sin namespace anónimo: el IDE de Arduino genera prototipos fuera de él y provocaría llamadas ambiguas.)
 constexpr unsigned long PERIODO_MS = 500;        // lectura de la balanza
-constexpr unsigned long LATIDO_MS = 30000;       // envío aunque no haya cambios ("sigo vivo")
+// Registro periódico: cada 10 min se envía el peso aunque no haya cambios. Sirve para analizar a qué hora y qué día
+// se acumula más (vista «Acumulación») y como "sigo vivo" (Dispositivos lo marca desactualizado a los 15 min).
+// Si a la hora del registro la balanza se está moviendo, se espera hasta 30 s más a que se estabilice.
+constexpr unsigned long LATIDO_MS = 10UL * 60UL * 1000UL;
+constexpr unsigned long LATIDO_ESPERA_ESTABLE_MS = 30000;
 constexpr long CAMBIO_MIN_G = 50;                // igual al umbral de ruido de la plataforma
 constexpr unsigned long REINTENTO_MAX_MS = 60000;
 
@@ -171,7 +175,9 @@ void loop() {
 #else
     LecturaPeso p = {EstadoPeso::SinCalibrar, 0};
 #endif
-    bool latido = millis() - ultimoEnvio >= LATIDO_MS;
+    unsigned long desdeEnvio = millis() - ultimoEnvio;
+    bool latido = desdeEnvio >= LATIDO_MS &&
+                  (p.estado == EstadoPeso::Estable || desdeEnvio >= LATIDO_MS + LATIDO_ESPERA_ESTABLE_MS);
     bool cambio = p.estado == EstadoPeso::Estable && labs(p.gramos - ultimoPesoEnviado) >= CAMBIO_MIN_G;
     // Mientras haya una lectura pendiente no se genera otra (se reintenta la misma).
     if (!pendiente.hay && (cambio || latido)) prepararLectura(p);

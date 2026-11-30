@@ -282,6 +282,29 @@
 - Riesgos y pendientes: El firmware 1.1.0 no se ha cargado en el ESP32. El cambio de «peso total» a «peso del contenido» debe confirmarse con el equipo. El panel solo ofrece la última lectura estable: si el latido de 30 s llega mientras alguien toca el contenedor, hay que esperar a una lectura estable nueva.
 - Próxima acción: cargar el firmware 1.1.0 en el ESP32, probar el flujo en la web publicada y ensayar la demostración en el hotspot de la feria.
 
+## 2026-11-30 — Acumulación por hora y día, historial simulado y animación de gráficos
+- Agente / rama: Claude Code (a pedido de Carlos) / `main`.
+- Objetivo: ver a qué hora y qué día se acumula más, con datos simulados de varias semanas para la presentación, y animar los gráficos al cargar.
+- Decisión del usuario (30-11): el «registro automático cada 10 minutos» se implementa como **lecturas y análisis**, no como pesajes automáticos. Se mantiene la regla de que la telemetría no crea captación.
+- Firmware **1.2.0**: registro periódico cada 10 min (antes, latido cada 30 s); si la balanza se mueve, espera hasta 30 s a que se estabilice. Compila (81 % de flash). **No se ha probado en el ESP32.**
+- Vista **`/acumulacion`** (menú «Acumulación»; requiere `indicators:read` y `device:read`):
+  - módulo puro `modules/sensor-analytics/accumulation.ts`: depósito = subida de 50 g o más respecto del último nivel contado; vaciado = queda bajo 100 g; retiro = bajada parcial;
+  - consulta de solo lectura con RLS (`queries.ts`), que no mezcla real con DEMO;
+  - tarjetas de resumen, mapa de calor día × hora, barras por hora y por día de la semana y serie diaria, cada uno con su tabla de datos;
+  - se presenta como estimación y no suma a los indicadores.
+- Historial simulado: `npm run iot:history` (`scripts/sensor-history.ts` y `modules/sensor-analytics/simulate.ts`).
+  - Modelo determinista inventado, de 28 días hasta ayer: 4.032 lecturas, unos 71 kg, 499 depósitos y 20 vaciados.
+  - Dispositivo propio `HUB-SIM-HISTORIAL`, creado revocado. Firmware `sim-historial-1`.
+  - La carga es idempotente y solo va a contenedores DEMO. Por defecto solo simula; un destino remoto exige `CONFIRM_REMOTE_SEED`.
+- Animación: clases `hc-anim-bar`, `hc-anim-draw` y `hc-anim-fade` en `globals.css`. Se aplican al Tablero (barras semanales), a Inicio (tendencia y dona) y a Acumulación. Con «reducir movimiento» se desactivan.
+- Pruebas (resultados reales, PostgreSQL 18 de pruebas en 54329):
+  - `npm run verify` correcto: **Vitest 465/465 (40 archivos)**, con 8 unitarias y 4 de integración nuevas. `eslint` muestra 1 aviso preexistente.
+  - **Playwright** con `DB_SSL=disable`: 97 pasan, 1 falla y 4 no se ejecutan. Es la misma falla previa de `dispositivos.spec.ts:123`, ajena a este cambio.
+  - En el navegador (local, base `hc_feria_demo` con el historial cargado dos veces, sin duplicar): pico a las 13:00, animaciones activas (`hc-grow-y`, `hc-fade-in`, `hc-draw`) y sin desborde horizontal a 375 px.
+- Riesgos y pendientes: el modelo de simulación es inventado (hay que presentarlo como DEMO); un período largo sin lecturas hace que todo el aumento se atribuya a la primera lectura siguiente. 
+- **Historial cargado en Supabase** (30-11, con aprobación explícita del usuario): primero se simuló y luego se cargó con `CONFIRM_REMOTE_SEED`. Se creó `HUB-SIM-HISTORIAL` (revocado) y se insertaron 4.032 lecturas nuevas. No se crearon pesajes ni lotes.
+- Próxima acción: revisar `/acumulacion?origin=demo` en la web publicada; cargar el firmware 1.2.0 en el ESP32.
+
 ## Plantilla para nuevos avances
 ### AAAA-MM-DD — [Título]
 - Agente / rama / commit:

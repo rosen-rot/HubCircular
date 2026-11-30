@@ -34,6 +34,13 @@ npm run iot:simulate -- --scenario=todos
 
 Por defecto envía a `http://localhost:3000`. Para otra dirección se usa `IOT_BASE_URL` y la opción `--allow-remote`, solo contra un entorno con dispositivos DEMO. El servidor rechaza las lecturas del simulador en dispositivos reales.
 
+## 6.2 bis Historial simulado para la vista Acumulación (30-11)
+
+`npm run iot:history` genera lecturas **simuladas DEMO**, una cada 10 minutos, de los últimos 28 días **hasta ayer**. Lo hace en el dispositivo «HUB-SIM-HISTORIAL», que se crea **revocado** (nadie puede enviar con él y no aparece en Registro), sobre `DEMO-Z01-EST01-PET`.
+* El modelo es inventado, no son mediciones: actividad de lunes a viernes de 8 a 21 h, con picos a media mañana, al almuerzo y al final de la tarde; sábado bajo y domingo casi nulo; vaciado a las 19:40 los días hábiles.
+* Las lecturas llevan firmware `sim-historial-1`. La carga es repetible sin duplicar, y no crea pesajes ni lotes.
+* Por defecto solo muestra qué cargaría. `--apply` carga en la base local; en Supabase exige además `CONFIRM_REMOTE_SEED=<host>` y la aprobación del equipo. Otras opciones: `--days=N` y `--container=CÓDIGO` (debe ser DEMO).
+
 ## 6.3 Plan B en la feria
 
 | Falla | Plan B |

@@ -20,6 +20,7 @@
     "db:backup": "tsx scripts/backup.ts",
     "db:restore-check": "tsx scripts/restore-check.ts",
     "iot:simulate": "tsx scripts/iot-simulator.ts",
+    "iot:history": "tsx scripts/sensor-history.ts",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",

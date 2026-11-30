@@ -109,7 +109,7 @@ export function WeeklyChart({ weekly, materials, from, to }: Props) {
                   acc += s.g;
                   const y1 = y(acc / 1000);
                   return (
-                    <rect key={s.key} x={x} y={y1} width={barW} height={Math.max(0, y0 - y1)} fill={s.color} stroke={SURFACE} strokeWidth={2}>
+                    <rect key={s.key} x={x} y={y1} width={barW} height={Math.max(0, y0 - y1)} fill={s.color} stroke={SURFACE} strokeWidth={2} className="hc-anim-bar" style={{ animationDelay: `${Math.min(i, 24) * 45}ms` }}>
                       <title>{`Semana del ${dm(b.week)}${b.partial ? " (parcial)" : ""} · ${s.name}: ${formatKg(s.g)} (${s.n} pesaje${s.n === 1 ? "" : "s"})`}</title>
                     </rect>
                   );

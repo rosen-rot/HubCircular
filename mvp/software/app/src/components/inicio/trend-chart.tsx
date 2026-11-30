@@ -39,11 +39,11 @@ export function TrendChart({ daily, metric }: { daily: HomeDay[]; metric: TrendM
             </text>
           </g>
         ))}
-        <path d={area} fill={COLOR} fillOpacity={0.12} />
-        <path d={line} fill="none" stroke={COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={area} fill={COLOR} fillOpacity={0.12} className="hc-anim-fade" style={{ animationDelay: "400ms" }} />
+        <path d={line} pathLength={1} fill="none" stroke={COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" className="hc-anim-draw" />
         {daily.map((d, i) => (
           <g key={d.day}>
-            <circle cx={x(i)} cy={y(val(d))} r={daily.length > 40 ? 0 : 3.5} fill={COLOR} stroke="#ffffff" strokeWidth={2} />
+            <circle cx={x(i)} cy={y(val(d))} r={daily.length > 40 ? 0 : 3.5} fill={COLOR} stroke="#ffffff" strokeWidth={2} className="hc-anim-fade" style={{ animationDelay: `${Math.round(300 + (i / Math.max(1, daily.length - 1)) * 800)}ms` }} />
             <circle cx={x(i)} cy={y(val(d))} r={Math.max(6, Math.min(14, iw / daily.length / 2))} fill="transparent">
               <title>{`${dm(d.day)}: ${label(d)}`}</title>
             </circle>

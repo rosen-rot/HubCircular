@@ -11,6 +11,7 @@ La plataforma está publicada en https://hub-circular.vercel.app (plan B: `http:
 | **Lotes** | Todos | Lotes con saldo y línea de tiempo. Evidencia como referencia de texto (guía, certificado, correo, foto u otro; no se suben archivos). Verificación y corrección (solo administrador). |
 | **Movimientos** | Ver: todos. Registrar: administrador y operador | Traslado, despacho, reutilización, rechazo, ajuste (solo administrador) y corrección, con destino y evidencia. |
 | **Tablero** ("Tablero de indicadores") | Todos | Reciclable captado, despachado a gestor, valorización confirmada, reutilizado, rechazado, inventario al cierre y cobertura de medición. Incluye cierre contable, captación semanal por material, cobertura por contenedor y movimientos del período, con filtros por fecha, zona, material y origen. Botón de descarga: Excel de 4 hojas o un CSV. |
+| **Acumulación** ("Acumulación por hora y día", 30-11) | Todos | Estimación desde las lecturas del sensor: total depositado, hora y día con más depósitos, mapa de calor (día × hora), barras por hora y por día de la semana, y serie diaria. Filtros por período (1, 2, 4 u 8 semanas), contenedor con sensor y origen. No suma a los indicadores. |
 | **Oportunidades** ("Oportunidades de mejora") | Todos | Reglas de acumulación prolongada, mediciones omitidas y contaminación frecuente, cada una con su sugerencia. |
 | **Historial** | Todos | Todos los pesajes, con detalle de cada uno. |
 | **Calendarios** | Administrador y operador | Mediciones esperadas y botón "Confirmar cero". |
