@@ -24,6 +24,51 @@ const MASS_MSG = {
 
 const uuid = z.string().uuid();
 
+/** Pesaje confirmado desde una lectura del sensor: el bruto NO viaja desde el navegador, lo toma la BD de la lectura. */
+export interface RegisterFromReadingInput {
+  containerCode: string;
+  readingId: string;
+  tareG: number;
+  notes: string | null;
+  contaminationObserved: boolean;
+  idempotencyKey: string;
+}
+
+export function parseSensorWeighingForm(raw: Record<string, FormDataEntryValue | null | undefined>):
+  | { ok: true; value: RegisterFromReadingInput }
+  | { ok: false; errors: FieldErrors } {
+  const errors: FieldErrors = {};
+  const str = (k: string) => (typeof raw[k] === "string" ? (raw[k] as string) : "");
+
+  const containerCode = str("containerCode").trim().toUpperCase();
+  if (!containerCode) errors.containerCode = "Seleccione un contenedor.";
+  else if (containerCode.length > 64) errors.containerCode = "Código demasiado largo.";
+
+  const reading = uuid.safeParse(str("readingId"));
+  if (!reading.success) errors.form = "Todavía no hay una lectura estable del sensor para registrar.";
+
+  const notesRaw = str("notes").trim();
+  if (notesRaw.length > 500) errors.notes = "Máximo 500 caracteres.";
+  const notes = notesRaw.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "") || null;
+
+  const key = uuid.safeParse(str("idempotencyKey"));
+  if (!key.success) errors.form = "Falta la clave de seguridad del formulario. Recargue la página.";
+
+  if (Object.keys(errors).length > 0 || !reading.success || !key.success) return { ok: false, errors };
+  return {
+    ok: true,
+    value: {
+      containerCode,
+      readingId: reading.data,
+      // La balanza se tara con el contenedor vacío (firmware 1.1.0): el peso del sensor ya es el contenido.
+      tareG: 0,
+      notes,
+      contaminationObserved: str("contaminationObserved") === "on",
+      idempotencyKey: key.data,
+    },
+  };
+}
+
 /** Valida y normaliza los datos crudos de un formulario. Las reglas definitivas viven en la BD. */
 export function parseWeighingForm(raw: Record<string, FormDataEntryValue | null | undefined>):
   | { ok: true; value: RegisterWeighingInput }

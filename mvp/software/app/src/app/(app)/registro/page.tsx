@@ -16,8 +16,8 @@ import { WeighingForm, type ContainerChoice } from "./weighing-form";
 export const metadata: Metadata = { title: "Nuevo pesaje" };
 export const dynamic = "force-dynamic";
 
-export default async function RegistroPage({ searchParams }: { searchParams: Promise<{ container?: string }> }) {
-  const { container } = await searchParams;
+export default async function RegistroPage({ searchParams }: { searchParams: Promise<{ container?: string; modo?: string }> }) {
+  const { container, modo } = await searchParams;
   const { actor, allowed } = await requireActorWith("weighing:create", "/registro");
   if (!allowed) return <Forbidden what="el registro de pesajes" />;
 
@@ -36,7 +36,7 @@ export default async function RegistroPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-5">
-      <PageHeader icon={Scale} title="Nuevo pesaje" subtitle="Registro manual de captación: bruto, tara y neto. Cada pesaje válido crea su lote." />
+      <PageHeader icon={Scale} title="Nuevo pesaje" subtitle="Registro de captación con el peso del sensor o ingresado a mano. Cada pesaje válido crea su lote." />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,42rem)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-5">
           {qr && !initialCode ? (
@@ -48,7 +48,7 @@ export default async function RegistroPage({ searchParams }: { searchParams: Pro
             <Alert tone="warning">No hay contenedores activos disponibles en su ámbito. Pida a un administrador que configure uno.</Alert>
           ) : (
             // Una clave nueva por cada carga de la página: protege contra doble clic y reintentos de red.
-            <WeighingForm containers={choices} initialCode={initialCode} idempotencyKey={randomUUID()} />
+            <WeighingForm containers={choices} initialCode={initialCode} idempotencyKey={randomUUID()} initialMode={modo === "sensor" ? "sensor" : "manual"} />
           )}
         </div>
         <aside aria-label="Resumen y recordatorio" className="min-w-0 space-y-4">

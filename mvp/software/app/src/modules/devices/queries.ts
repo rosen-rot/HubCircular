@@ -282,3 +282,76 @@ export async function listContainerSensors(
     { readOnly: true },
   );
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Lectura del sensor para Registro (pesaje confirmado). Solo LECTURA: el pesaje lo crea la persona al confirmar.
+// ---------------------------------------------------------------------------------------------------
+/** Una lectura sirve para registrar si es estable, tiene peso > 0, es reciente y no se usó antes (la BD lo vuelve a validar). */
+export const READING_MAX_AGE_MS = 5 * 60_000;
+
+export interface StationSensorReading {
+  deviceCode: string;
+  deviceState: DeviceState;
+  dataOrigin: DataOrigin;
+  /** Última lectura recibida (estado actual de la balanza). */
+  latest: { quality: ReadingQuality; weightG: number | null; receivedAt: Date } | null;
+  /** Última lectura ESTABLE: es la que se propone para registrar. */
+  stable: { id: string; weightG: number | null; receivedAt: Date; used: boolean } | null;
+  usable: boolean;
+}
+
+/**
+ * Sensor de la estación del contenedor indicado (un dispositivo vigente de cualquier contenedor de esa estación).
+ * La RLS limita a contenedores visibles para el actor. Devuelve null si la estación no tiene sensor.
+ */
+export async function getStationSensorReading(
+  actor: Actor,
+  containerCode: string,
+  now: Date = new Date(),
+): Promise<StationSensorReading | null> {
+  return withActor(
+    actor.userId,
+    async (db) => {
+      const { rows } = await db.query<{
+        device_id: string; device_code: string; revoked_at: Date | null; last_seen_at: Date | null; stale_after_minutes: number;
+        data_origin: DataOrigin; l_quality: ReadingQuality | null; l_weight_g: number | null; l_received_at: Date | null;
+      }>(
+        `select d.id as device_id, d.device_code, d.revoked_at, d.last_seen_at, d.stale_after_minutes, d.data_origin,
+                l.quality as l_quality, l.weight_g as l_weight_g, l.received_at as l_received_at
+           from hc.containers c
+           join hc.containers sc on sc.station_id = c.station_id
+           join hc.devices d on d.container_id = sc.id and d.revoked_at is null
+           left join hc.sensor_readings l on l.id = d.last_reading_id
+          where c.code = $1
+          order by d.last_seen_at desc nulls last, d.created_at desc
+          limit 1`,
+        [containerCode.trim().toUpperCase()],
+      );
+      const d = rows[0];
+      if (!d) return null;
+      const s = (
+        await db.query<{ id: string; weight_g: number | null; received_at: Date; used: boolean }>(
+          `select r.id, r.weight_g, r.received_at,
+                  exists (select 1 from hc.weighings w where w.sensor_reading_id = r.id) as used
+             from hc.sensor_readings r
+            where r.device_id = $1 and r.quality = 'stable'
+            order by r.received_at desc, r.id
+            limit 1`,
+          [d.device_id],
+        )
+      ).rows[0];
+      const stable = s ? { id: s.id, weightG: s.weight_g, receivedAt: s.received_at, used: s.used } : null;
+      const usable =
+        !!stable && !stable.used && (stable.weightG ?? 0) > 0 && now.getTime() - stable.receivedAt.getTime() < READING_MAX_AGE_MS;
+      return {
+        deviceCode: d.device_code,
+        deviceState: deviceState({ revokedAt: d.revoked_at, lastSeenAt: d.last_seen_at, staleAfterMinutes: d.stale_after_minutes }, now),
+        dataOrigin: d.data_origin,
+        latest: d.l_quality && d.l_received_at ? { quality: d.l_quality, weightG: d.l_weight_g, receivedAt: d.l_received_at } : null,
+        stable,
+        usable,
+      };
+    },
+    { readOnly: true },
+  );
+}

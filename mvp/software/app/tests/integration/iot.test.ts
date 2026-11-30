@@ -179,9 +179,11 @@ describe("privilegios y RLS", () => {
     await dbIngest(main.token, reading());
     await expectErr(db.admin.query("update hc.sensor_readings set weight_g = 1"), "immutable_record", "HC423");
     await expectErr(db.admin.query("delete from hc.sensor_readings"), "immutable_record", "HC423");
-    // TRUNCATE suelto lo frena PostgreSQL por la FK; en conjunto o en cascada lo frena el trigger de solo anexado.
+    // TRUNCATE suelto lo frena PostgreSQL por la FK (devices y, desde 0013, weighings la referencian);
+    // en cascada lo frena el trigger de solo anexado.
     await expect(db.admin.query("truncate hc.sensor_readings")).rejects.toBeTruthy();
-    await expectErr(db.admin.query("truncate hc.sensor_readings, hc.devices"), "immutable_record", "HC423");
+    await expect(db.admin.query("truncate hc.sensor_readings, hc.devices")).rejects.toBeTruthy();
+    await expectErr(db.admin.query("truncate hc.sensor_readings, hc.devices cascade"), "immutable_record", "HC423");
     await expectErr(db.admin.query("delete from hc.devices"), "immutable_record", "HC423");
   });
 

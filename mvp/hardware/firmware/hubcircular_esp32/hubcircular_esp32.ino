@@ -5,7 +5,9 @@
 //   · Placa: "ESP32 Dev Module" (núcleo esp32 de Espressif 3.x)
 //   · Biblioteca: "HX711 Arduino Library" de Bogdan Necula (Gestor de bibliotecas)
 //   · Copiar config.example.h como config.h y completar Wi-Fi, URL, DEVICE_ID y DEVICE_TOKEN
-//   · Calibrar antes con el sketch ../calibracion (guarda cero y factor en la memoria del ESP32)
+//   · Calibrar antes con el sketch ../calibracion (guarda el factor en la memoria del ESP32)
+//
+// TARA: al encender (con el basurero VACÍO) y cada vez que se presiona el botón BOOT o se envía 't' por el Monitor serie.
 //
 // LED integrado: parpadeo rápido = sin Wi-Fi · encendido = conectado · apagado breve = lectura enviada
 //                parpadeo lento = el servidor rechazó la lectura (revisar Monitor serie: token, deviceId…)
@@ -14,7 +16,12 @@
 #include "peso.h"
 #include "red.h"
 
-#define FIRMWARE_VERSION "1.0.0"
+#define FIRMWARE_VERSION "1.1.0"
+
+// Botón de tara: por defecto el botón BOOT de la placa (GPIO 0). Se puede cambiar definiéndolo en config.h.
+#ifndef PIN_BOTON_TARA
+#define PIN_BOTON_TARA 0
+#endif
 
 // (Sin namespace anónimo: el IDE de Arduino genera prototipos fuera de él y provocaría llamadas ambiguas.)
 constexpr unsigned long PERIODO_MS = 500;        // lectura de la balanza
@@ -117,12 +124,35 @@ static void actualizarLed() {
   else digitalWrite(PIN_LED, HIGH);                                // fijo: todo bien
 }
 
+// Tara a pedido: botón (activo en bajo, con antirrebote de 50 ms) o 't' por el Monitor serie.
+static void revisarTara() {
+#if USAR_BALANZA
+  static bool anterior = HIGH;
+  static unsigned long desde = 0;
+  static bool atendido = false;
+  bool ahora = digitalRead(PIN_BOTON_TARA);
+  if (ahora != anterior) {
+    anterior = ahora;
+    desde = millis();
+    atendido = false;
+  } else if (ahora == LOW && !atendido && millis() - desde >= 50) {
+    atendido = true;
+    pesoPedirTara();
+  }
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == 't' || c == 'T') pesoPedirTara();
+  }
+#endif
+}
+
 void setup() {
   Serial.begin(115200);
   delay(200);
   Serial.printf("\nHubCircular firmware %s · dispositivo %s\n", FIRMWARE_VERSION, DEVICE_ID);
   pinMode(PIN_LED, OUTPUT);
 #if USAR_BALANZA
+  pinMode(PIN_BOTON_TARA, INPUT_PULLUP);
   pesoIniciar(PIN_HX711_DT, PIN_HX711_SCK);
   if (!pesoCalibrada()) Serial.println("[peso] AVISO: balanza sin calibrar. Cargue el sketch 'calibracion' primero.");
 #endif
@@ -132,6 +162,7 @@ void setup() {
 void loop() {
   redMantener();
   actualizarLed();
+  revisarTara();
 
   if (millis() - ultimaLectura >= PERIODO_MS) {
     ultimaLectura = millis();

@@ -99,6 +99,13 @@
 - El software del MVP debe poder funcionar con mediciones manuales verificables, aun sin hardware completamente integrado.
 
 ## Siguiente trabajo recomendado
+**Actualización 30-11-2026 (feria):** publicado en `main`: firmware 1.1.0 (tara y seguimiento de cero), migración 0013 (**aplicada en Supabase**) y Registro con el peso del sensor. Ver la última entrada de `docs/15`. Pendiente:
+- cargar el firmware en el ESP32;
+- probar el flujo en la web publicada;
+- ensayar en el hotspot.
+
+La celda **no está calibrada** (las mediciones del 30-11 no distinguen 334 g de la deriva), así que el dispositivo debe seguir asociado a un contenedor DEMO.
+
 1. Abrir el proyecto en Claude Code o Codex y ejecutar la auditoría/plan del prompt maestro.
 2. Inicializar repositorio Git **privado** si incluye documentación de uso interno, o separar las referencias restringidas antes de hacerlo público.
 3. Crear la vertical manual con validaciones, RLS y pruebas.

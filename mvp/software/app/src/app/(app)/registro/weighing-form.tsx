@@ -6,7 +6,8 @@ import { InfoTip, Term } from "@/components/help/info-tip";
 import { Alert, DemoBadge } from "@/components/ui/card";
 import { Field, Input, Select, Textarea, describedBy } from "@/components/ui/field";
 import { formatGrams, formatKg, parseKgToGrams, previewNetGrams } from "@/modules/weighing/units";
-import { registerWeighingAction, type RegisterState } from "./actions";
+import { registerFromSensorAction, registerWeighingAction, type RegisterState } from "./actions";
+import { SensorPanel, useStationSensor } from "./sensor-panel";
 
 export interface ContainerChoice {
   code: string;
@@ -19,16 +20,24 @@ export interface ContainerChoice {
 
 const kgInput = (g: number) => (g / 1000).toString().replace(".", ",");
 
+export type WeighingMode = "manual" | "sensor";
+
 export function WeighingForm({
   containers,
   initialCode,
   idempotencyKey,
+  initialMode = "manual",
 }: {
   containers: ContainerChoice[];
   initialCode: string;
   idempotencyKey: string;
+  initialMode?: WeighingMode;
 }) {
-  const [state, action, pending] = useActionState<RegisterState, FormData>(registerWeighingAction, {});
+  const [mode, setMode] = useState<WeighingMode>(initialMode);
+  const [manualState, manualAction, manualPending] = useActionState<RegisterState, FormData>(registerWeighingAction, {});
+  const [sensorState, sensorAction, sensorPending] = useActionState<RegisterState, FormData>(registerFromSensorAction, {});
+  const state = mode === "sensor" ? sensorState : manualState;
+  const pending = mode === "sensor" ? sensorPending : manualPending;
   const errors = state.errors ?? {};
 
   const initial = containers.find((c) => c.code === initialCode) ?? null;
@@ -41,6 +50,9 @@ export function WeighingForm({
   const [occurredAt, setOccurredAt] = useState("");
 
   const container = containers.find((c) => c.code === code) ?? null;
+  // Peso del sensor: solo se consulta en modo sensor y con un contenedor elegido (lectura; no crea nada).
+  const sensor = useStationSensor(code, mode === "sensor");
+  const sensorReading = sensor.kind === "ok" && sensor.sensor.usable ? sensor.sensor.stable : null;
 
   // La tara nominal del contenedor solo precarga el campo mientras la persona no lo haya editado.
   function onContainerChange(next: string) {
@@ -67,7 +79,7 @@ export function WeighingForm({
   const errorList = Object.entries(errors);
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form action={mode === "sensor" ? sensorAction : manualAction} className="space-y-5" noValidate>
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
 
       {errorList.length > 0 ? (
@@ -116,6 +128,33 @@ export function WeighingForm({
         </div>
       ) : null}
 
+      <fieldset>
+        <legend className="mb-2 text-sm font-semibold">¿De dónde sale el peso?</legend>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Origen del peso">
+          {(
+            [
+              ["sensor", "Peso del sensor"],
+              ["manual", "Peso manual"],
+            ] as const
+          ).map(([m, label]) => (
+            <Button key={m} type="button" variant={mode === m ? "primary" : "outline"} aria-pressed={mode === m} onClick={() => setMode(m)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+      </fieldset>
+
+      {mode === "sensor" ? (
+        <div className="space-y-3">
+          <SensorPanel status={sensor} />
+          {sensorReading ? <input type="hidden" name="readingId" value={sensorReading.id} /> : null}
+          <p className="text-xs text-slate-600">
+            Tara: 0 kg. La balanza se tara con el contenedor vacío, así que el peso del sensor ya es solo el material. El servidor toma
+            el peso de la lectura (no del navegador) y no permite usar la misma lectura dos veces.
+          </p>
+        </div>
+      ) : (
+        <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="grossKg" label="Peso bruto: recipiente + material (kg)" help="bruto" error={errors.grossKg} hint="Lo que marca la balanza con todo junto. Use coma o punto: 6,40">
           <Input
@@ -180,6 +219,8 @@ export function WeighingForm({
           </Field>
         </div>
       </details>
+        </>
+      )}
 
       <div className="flex flex-wrap items-center">
         <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
@@ -207,8 +248,8 @@ export function WeighingForm({
         />
       </Field>
 
-      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={pending}>
-        {pending ? "Registrando…" : "Confirmar pesaje"}
+      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={pending || (mode === "sensor" && !sensorReading)}>
+        {pending ? "Registrando…" : mode === "sensor" ? "Registrar con el peso del sensor" : "Confirmar pesaje"}
       </Button>
     </form>
   );

@@ -55,7 +55,7 @@ Idempotency-Key: <mismo valor que messageId>   (opcional)
 
 | Tema | Decisión |
 | :-- | :-- |
-| Qué peso envía el ESP32 | **Peso total** sobre la plataforma (contenedor + residuos). El cero se calibra con la plataforma vacía; la tara del contenedor la conoce la plataforma. |
+| Qué peso envía el ESP32 | **Peso total** sobre la plataforma (contenedor + residuos). El cero se calibra con la plataforma vacía; la tara del contenedor la conoce la plataforma. **Propuesta para la feria (30-11, por confirmar con el equipo):** el firmware 1.1.0 hace la tara con el contenedor vacío al encender, así que envía el peso del **contenido**. El formato del mensaje no cambia. |
 | Cómo genera el ESP32 el `messageId` | **UUID aleatorio** por mensaje (generador por hardware del ESP32). No hace falta guardar un contador. |
 | Campo `rssiDbm` | **No** está en el contrato v1 (estricto: un campo extra da `400`). La señal se ve en el Monitor serie; agregarlo sería una v2. |
 | Hora (`measuredAt`) | Obligatoria, por NTP. |
@@ -70,6 +70,8 @@ Firmware: [`../hardware/firmware/`](../hardware/firmware/) · guía: [`../hardwa
 | `/dashboard/export` | Descargar los datos en Excel o CSV. | ✅ Construido |
 | `POST /api/iot/v1/readings` | Lecturas del ESP32 o del simulador (token del dispositivo). | ✅ Construido |
 | `/dispositivos` | Alta, rotación y revocación de dispositivos; estado y últimas lecturas. | ✅ Construido |
+| `GET /api/weighings/sensor?container=CODE` | Lectura del sensor de la estación del contenedor, para el panel de **Registro** (se consulta cada 2 s). Requiere sesión. Solo lee. | ✅ Construido (30-11) |
+| `/registro?modo=sensor` | Registro con el peso del sensor: la persona elige el contenedor y confirma; la BD toma el peso de la lectura (`hc.register_weighing_from_reading`). | ✅ Construido (30-11; 0013 aplicada) |
 
 El resto de las acciones (movimientos, destinos, usuarios) se hacen desde las pantallas de la plataforma.
 
@@ -85,6 +87,7 @@ El resto de las acciones (movimientos, destinos, usuarios) se hacen desde las pa
 | Sensor | `devices` (clave guardada como hash), `sensor_readings` (todo lo que llega, sin modificar) | ✅ |
 
 * `sensor_readings` guarda **todas las lecturas tal como llegan**, separadas de los pesajes, sin modificarlas ni borrarlas. Quedan disponibles para un análisis futuro; hoy no se calculan ingresos desde ellas.
+* Desde la migración **0013** (aplicada en Supabase el 30-11), `weighings.sensor_reading_id` enlaza un pesaje `iot_confirmed` con la lectura que una persona confirmó. Es único: una lectura no puede usarse en dos pesajes.
 * Las fechas se guardan en UTC y se muestran en hora de Santiago.
 * Los datos de prueba están etiquetados **DEMO** y no se mezclan con mediciones reales.
 

@@ -66,6 +66,12 @@ export type DomainErrorCode =
   | "message_conflict"
   | "reading_invalid"
   | "rate_limited"
+  | "reading_not_found"
+  | "reading_not_usable"
+  | "reading_expired"
+  | "reading_other_station"
+  | "reading_origin_mismatch"
+  | "reading_already_used"
   | "validation"
   | "unexpected";
 
@@ -138,6 +144,12 @@ const MESSAGES: Record<DomainErrorCode, string> = {
   message_conflict: "Ya se recibió ese mensaje con datos distintos.",
   reading_invalid: "La lectura no cumple el contrato (formato, unidades o rango).",
   rate_limited: "Se superó la frecuencia máxima de envío del dispositivo.",
+  reading_not_found: "No se encontró la lectura del sensor. Espere una lectura nueva e intente otra vez.",
+  reading_not_usable: "La lectura del sensor no es estable o no tiene peso. Espere a que el peso se estabilice.",
+  reading_expired: "La lectura del sensor tiene más de 5 minutos. Espere una lectura nueva.",
+  reading_other_station: "La lectura es de un sensor de otra estación. Elija un contenedor de la estación del sensor.",
+  reading_origin_mismatch: "La lectura y el contenedor tienen distinto origen de datos (real/DEMO): no se pueden mezclar.",
+  reading_already_used: "Esta lectura del sensor ya se usó en otro pesaje. Retire el objeto, espere el cero y vuelva a pesar.",
   validation: "Revise los campos marcados.",
   unexpected: "Ocurrió un error inesperado. Intente nuevamente; si persiste, avise a un administrador.",
 };
@@ -179,6 +191,7 @@ function defaultStatus(code: DomainErrorCode): number {
     case "role_not_found":
     case "schedule_not_found":
     case "device_not_found":
+    case "reading_not_found":
       return 404;
     case "idempotency_conflict":
     case "destination_exists":
@@ -191,6 +204,7 @@ function defaultStatus(code: DomainErrorCode): number {
     case "schedule_already_ended":
     case "device_exists":
     case "message_conflict":
+    case "reading_already_used":
       return 409;
     case "unexpected":
       return 500;

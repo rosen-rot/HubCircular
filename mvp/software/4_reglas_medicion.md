@@ -8,11 +8,20 @@
 | :-- | :-- | :-- | :-- |
 | **Lectura del sensor** | Lo que envía el ESP32: peso total sobre la balanza y calidad. Se guarda tal como llega. | **Dispositivos** (estado, último contacto, última lectura y últimas 15 lecturas). En Inicio y Contenedores aparece el estado del sensor. | **No.** No crea pesajes, lotes ni movimientos. |
 | **Pesaje** | Lo registra una persona (administrador u operador) en **Registro**: bruto y tara; el neto lo calcula el servidor. | Historial, Lotes, Inicio y Tablero. | **Sí.** Crea un lote y suma a "Reciclable captado". |
+| **Pesaje con el peso del sensor** *(migración 0013, aplicada en Supabase el 30-11)* | En **Registro → «Peso del sensor»**, la persona elige el contenedor (material) de la estación del sensor y presiona «Registrar con el peso del sensor». El peso **no se escribe**: la base de datos lo toma de la última lectura estable. | Igual que un pesaje; en su detalle aparece «Confirmación de lectura IoT». | **Sí**, igual que un pesaje. La lectura sola sigue sin sumar nada. |
 | **Movimiento** | Traslado, despacho, reutilización, rechazo, ajuste (solo administrador) o corrección, registrado por una persona. | Lotes, Movimientos y Tablero. | Descuenta o traslada saldo. Nunca vuelve a sumar captación. |
 
 La propia pantalla Dispositivos lo indica: *"Las lecturas de los sensores son datos informativos: no suman captación ni crean lotes. La captación cambia solo cuando una persona confirma un pesaje en Registro."*
 
 **Por qué:** una variación de peso no siempre es una bolsa nueva (alguien puede apoyarse en el contenedor o sacar algo). Si los indicadores sumaran cada variación, podrían contar dos veces la misma masa o registrar ruido. Además, mientras la balanza no está calibrada, el firmware envía `quality = "uncalibrated"` sin peso, y la pantalla muestra "—".
+
+### Reglas del pesaje con el peso del sensor (0013)
+
+* Solo sirve una lectura `stable`, con peso mayor que 0, recibida hace **menos de 5 minutos**, de un dispositivo vigente de la **misma estación** y del **mismo origen** (real o DEMO) que el contenedor elegido.
+* **Cada lectura se usa una sola vez** (índice único en `weighings.sensor_reading_id`). Para pesar otro objeto: retirar el anterior, esperar el cero y colocar el nuevo. El firmware solo envía una lectura nueva cuando el peso cambia en 50 g o más, o con el latido de cada 30 s.
+* La **tara es 0**: desde el firmware 1.1.0, la balanza se tara con el contenedor vacío, así que el peso del sensor ya es solo el material.
+* Mientras la balanza **no esté validada con una masa de referencia** (H-P1), el dispositivo se mantiene asociado a un contenedor **DEMO**. Así, sus pesajes quedan como DEMO y la pantalla avisa que el peso es referencial.
+* Medición recibida ≠ depósito confirmado: si el ESP32 envía muchas lecturas del mismo objeto, se crea **un** pesaje solo cuando la persona confirma.
 
 ## 4.2 Reparto de responsabilidades (vigente)
 

@@ -1,6 +1,6 @@
 # 4. Firmware del ESP32
 
-**Código:** [`firmware/`](firmware/) · **Estado (26-11-2026):** escrito y revisado, **todavía no compilado ni probado en el ESP32**.  
+**Código:** [`firmware/`](firmware/) · **Estado (30-11-2026):** la versión 1.0.0 envió lecturas aceptadas (HTTP 202) desde el ESP32 real. La versión **1.1.0** (tara al encender y a pedido, y seguimiento de cero) **compila**, pero **todavía no se ha probado en el ESP32**.  
 **Entorno:** Arduino IDE, placa «ESP32 Dev Module» (núcleo esp32 de Espressif 3.x), C/C++.  
 **Bibliotecas:** «HX711 Arduino Library» (Bogdan Necula), que se instala desde el Gestor de bibliotecas. `WiFi`, `WiFiClientSecure`, `HTTPClient` y `Preferences` vienen incluidas en el núcleo ESP32.
 
@@ -26,6 +26,16 @@ Si el HX711 no responde, se envía `quality: "sensor_error"` sin peso. Si la bal
 
 Los valores son **provisionales**: se ajustan con la prueba de ruido de la [calibración](6_calibracion.md).
 
+### Tara y seguimiento de cero (versión 1.1.0)
+
+| Función | Cómo actúa | Límite |
+| :-- | :-- | :-- |
+| **Tara al encender** | Espera la primera ventana estable y la toma como cero. Mientras tanto envía `unstable` sin peso. | Hay que encender con el basurero **vacío**. Si el cero se movió más de 3 kg respecto del guardado, avisa por el Monitor serie. |
+| **Tara a pedido** | Botón **BOOT** de la placa (GPIO 0) o la tecla `t` en el Monitor serie. Se aplica en la siguiente ventana estable. | Solo con el basurero vacío: la tara no comprueba que no haya nada encima. |
+| **Seguimiento de cero** | Si la lectura está estable entre −300 g y +30 g, el cero se reajusta solo. Cada 30 s informa por el Monitor serie cuánto corrigió (sirve para medir la deriva). | No compensa la deriva **mientras hay un objeto encima**. Los objetos de menos de 30 g se confunden con la deriva y quedan en 0. |
+
+La tara **no reemplaza la calibración**: solo mueve el cero. El factor (cuentas por gramo) sigue saliendo del sketch `calibracion`.
+
 ## 4.2 Mensaje enviado
 
 Sigue el contrato de la plataforma ([`docs/04`](../software/app/docs/04-contrato-api-iot.md), v1). Reemplaza al borrador anterior `/api/lecturas`.
@@ -38,7 +48,7 @@ Authorization: Bearer <token del dispositivo>
  "weightGrams":7340,"quality":"stable","firmwareVersion":"1.0.0"}
 ```
 
-* `weightGrams` es el **peso total sobre la plataforma** (contenedor + residuos) en gramos.
+* `weightGrams` es el peso en gramos **respecto del último cero (tara)**. Desde la versión 1.1.0, si la tara se hace con el basurero vacío, es el peso del **contenido**, sin el basurero. El acuerdo del 26-11 decía «peso total»: **hay que actualizarlo con el equipo de software** (en Registro, la tara del pesaje sería 0).
 * `messageId` es un UUID aleatorio por lectura. Si el envío falla por red, por `429` o por `5xx`, **se reintenta con el mismo mensaje** (espera de 2 s a 60 s) y el servidor responde `202` con `duplicate: true` sin guardarlo dos veces. Ante otros errores (`401`, `403`, `400`), el mensaje se descarta y el LED parpadea lento.
 * `measuredAt` es **obligatorio**: la hora se obtiene por NTP y el ESP32 no envía hasta tenerla. El servidor también registra su propia hora de recepción.
 * El contrato es **estricto** (un campo extra se rechaza con `400`): la señal Wi-Fi (`rssiDbm`) no se envía, solo se muestra en el Monitor serie.
@@ -48,7 +58,7 @@ Authorization: Bearer <token del dispositivo>
 
 | Dato | Dónde | Por qué |
 | :-- | :-- | :-- |
-| Cero de la plataforma y factor de calibración | `Preferences` (espacio `balanza`), lo escribe el sketch `calibracion` | Si el ESP32 hiciera tara al encender con residuos dentro, el peso quedaría mal. Por eso el cero se mide una sola vez, con la plataforma vacía. |
+| Factor de calibración (y un cero de referencia) | `Preferences` (espacio `balanza`), lo escribe el sketch `calibracion` | El factor no cambia con la deriva. El cero sí cambia: medimos ≈ 1,2 kg de deriva en 13,6 min (30-11). Por eso, desde la versión 1.1.0, el cero se toma de nuevo al encender (tara) y el guardado solo sirve para avisar si la tara inicial lo movió mucho. |
 
 Ya no hace falta guardar un contador de secuencia: cada lectura usa un UUID aleatorio generado por el hardware del ESP32.
 
@@ -78,7 +88,7 @@ Copiar `config.example.h` como `config.h` (que **no se sube a GitHub**) y comple
 firmware/
   hubcircular_esp32/
     hubcircular_esp32.ino   ← setup() y loop(): estabilidad, latido, reintentos, LED
-    peso.h / peso.cpp       ← HX711, promedio, estabilidad y calibración guardada
+    peso.h / peso.cpp       ← HX711, promedio, estabilidad, factor guardado, tara y seguimiento de cero
     red.h / red.cpp         ← Wi-Fi, NTP, UUID y envío HTTPS
     certificados.h          ← raíces TLS (Vercel: GTS Root R1 y Let's Encrypt ISRG Root X1)
     config.example.h        ← plantilla de configuración
