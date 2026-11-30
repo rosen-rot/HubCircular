@@ -1,5 +1,7 @@
 # 20. Pitch de 3 minutos
 
+> **Nota (30 nov 2026):** La plataforma ya está construida y publicada (https://hub-circular.vercel.app), y este flujo (QR → pesaje → lote → despacho → indicadores y recomendaciones) coincide en lo esencial con ella. Matices: la plataforma no genera la imagen del QR, solo el enlace que abre Registro con el contenedor precargado. Tampoco hay una comparación de períodos lado a lado: el Tablero filtra por fechas y muestra la captación semanal por material. Los retiros se registran como **despachos**. La prueba piloto en el Hub aún no se ha realizado. Para la feria se usa el [pitch de 5 minutos](../../../semana_14/10_pitch_feria.md).
+
 **Duración orientativa:** 2:50–3:10, ajustable al ritmo del expositor.  
 **Enfoque:** problema, funcionamiento, diferenciación, validación y cierre.
 

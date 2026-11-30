@@ -90,7 +90,7 @@ firmware/
 ## 4.6 Primera prueba (orden sugerido)
 
 1. Cargar `calibracion` → `r` (las lecturas crudas deben cambiar al presionar la celda) → `z` → `c <gramos>` → `p` para verificar → `g` para guardar.
-2. Crear el dispositivo en la plataforma: **Dispositivos → Crear** (administrador), con código `HUB-ESP32-001` y el contenedor real donde va la balanza. El token se muestra **una sola vez**: cópielo al `config.h`.
+2. Crear el dispositivo en la plataforma: **Dispositivos → Crear** (administrador), con código `HUB-ESP32-001` y el contenedor donde va la balanza. El dispositivo hereda el origen de ese contenedor. Hoy la plataforma no tiene pantalla para crear contenedores (el catálogo viene de datos semilla DEMO), así que hay que **verificar en Supabase si existe un contenedor real**; si solo hay DEMO, la demo se presenta como DEMO. El token se muestra **una sola vez**: cópielo al `config.h`.
 3. Completar `config.h` y cargar `hubcircular_esp32`. En el Monitor serie (115200) debe aparecer `[red] conectada` y luego `[envio] OK 202`.
 4. Abrir **Dispositivos** en la plataforma: el dispositivo debe estar «En línea» y la última lectura debe cambiar al cargar la plataforma. El estado y el llenado también aparecen en **Inicio** y **Contenedores**.
 

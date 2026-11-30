@@ -4,6 +4,8 @@
 
 *Imagen referencial generada para visualizar el diseño. **No es una fotografía del prototipo construido**; las fotos reales se agregarán cuando se monte.*
 
+> **Actualización (26 de noviembre de 2026):** para la feria se imprimieron en 3D un **soporte** para la balanza y un **mini basurero de demostración**, y la electrónica ya está montada. Falta calibrar y fotografiar el prototipo ([semana 16](../../bitácora/semana_16/3_avance_equipo.md)).
+
 El diseño considera:
 
 * Contenedor sobre una **plataforma de madera** con la celda de carga entre la base y la plataforma.

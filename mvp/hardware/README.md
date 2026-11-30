@@ -6,7 +6,7 @@
 **Alcance de la demo:** 1 contenedor construido por el equipo
 
 **Fecha de Emisión:** 10 de noviembre de 2026  
-**Última actualización:** 19 de noviembre de 2026
+**Última actualización:** 30 de noviembre de 2026
 
 ---
 

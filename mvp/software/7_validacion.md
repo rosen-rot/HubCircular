@@ -6,25 +6,28 @@ Se siguen los cinco pasos de validación vistos en la [clase 12](../../bitácora
 
 | Prueba | Resultado | Entorno | Evidencia |
 | :-- | :-- | :-- | :-- |
-| Pruebas automáticas completas: unitarias e integración (Vitest) | ✅ 365 de 365 | Linux + PostgreSQL 16 local, 19 nov | `app/docs/14` y `app/docs/15` |
-| Pruebas de punta a punta, con revisión de accesibilidad (Playwright + axe) | ✅ 83 de 83, incluidas las 13 pantallas a 390 px de ancho | Linux, 19 nov | `app/docs/26` |
-| Tipos, lint y pruebas unitarias en Windows | ✅ Sin errores; 174 de 174 pruebas unitarias | Windows 11, Node 24, 19 nov | Ejecución del 19 de noviembre |
-| Migraciones y uso manual en Supabase | ✅ Migraciones 0001–0010 aplicadas; registro y tablero probados a mano | Supabase (desarrollo), 19 nov | `app/docs/14` |
+| Pruebas unitarias y de integración (Vitest) | ✅ 452 de 452 | Windows + PostgreSQL 18 local, 26 nov | `app/docs/15` (26 nov) |
+| Pruebas de punta a punta, con revisión de accesibilidad (Playwright + axe) | ✅ 97 de 97, incluidas pantallas a 390 px de ancho | Windows 11, 24 nov | `app/docs/28` §4 |
+| Simulador enviando lecturas por HTTP (todos los escenarios) | ✅ 53 de 53 envíos con la respuesta esperada; 0 pesajes, lotes o movimientos creados | Aplicación local conectada a Supabase, 24 nov | `app/docs/27` §8 |
+| Mensajes con el formato exacto del firmware | ✅ 8 de 8 aceptados (estable, sin ultrasónico, en movimiento, sin calibrar, error del HX711, reintento duplicado) | Windows + PostgreSQL local, 26 nov | `app/docs/15` (26 nov) |
+| Migraciones en Supabase | ✅ 0001–0012 aplicadas, con respaldo previo | Supabase, 24–26 nov | `app/docs/14` y `app/docs/15` |
 | Respaldo y restauración de la base | ✅ Respaldo real de Supabase restaurado en una base local | 19 nov | `app/docs/24` |
 
-**Límite:** ninguna de estas pruebas usa mediciones reales del Hub ni del contenedor. Faltan las pruebas de integración y de punta a punta en Windows (requieren PostgreSQL local).
+**Límite:** ninguna de estas pruebas usa mediciones reales del Hub ni del contenedor, y el firmware no se ha probado contra la plataforma con el ESP32 real.
 
-## 7.2 Pruebas pendientes del sensor
+## 7.2 Pruebas pendientes con el ESP32 real
+
+La plataforma **no calcula ingresos ni retiros** desde las lecturas (ver [Reglas](4_reglas_medicion.md)), así que las pruebas miden lo que sí hace: recibir las lecturas, mostrarlas bien y registrar pesajes correctos.
 
 | ID | Función | Indicador | Criterio de aceptación | Prueba | Evidencia |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| **P1** | Detectar ingresos | Ingresos detectados / ingresos enviados | 100 % detectados y 0 duplicados | Secuencia simulada conocida de 50 lecturas (escenarios `normal`, `ruido` y `duplicados`) | Resultado de Vitest y tabla de la prueba |
-| **P2** | Detectar retiros | Retiros detectados / retiros enviados | 100 % | Incluida en P1 | Ídem |
-| **P3** | Acumulado correcto | Diferencia entre el acumulado del dashboard y el esperado | 0 g con datos simulados | Escenario `perdida` | Captura del dashboard y tabla |
-| **P4** | Mostrar a tiempo | Segundos entre el envío del ESP32 y su aparición en el dashboard | < 10 s en el 95 % de los casos | 20 envíos con el ESP32 real | Tabla con horas de envío y de visualización |
-| **P5** | Conexión estable | Lecturas recibidas / lecturas enviadas | ≥ 98 % durante 1 hora | ESP32 real en el hotspot que se usará en la feria | Conteo de mensajes recibidos |
+| **P1** | Recibir lecturas sin perder ni duplicar | Lecturas guardadas / lecturas enviadas, y duplicados guardados | 100 % guardadas y 0 duplicados | Escenarios `duplicado`, `alterado` y `todos` del simulador, más 20 envíos del ESP32 real | Salida del simulador y conteo en Dispositivos |
+| **P2** | Mostrar el peso del sensor correcto | Diferencia entre el peso del sensor en Dispositivos y la masa de referencia | Mismo criterio que H-P1 del [hardware](../hardware/7_validacion.md) | Masas conocidas sobre la balanza **calibrada** | Tabla: masa, peso mostrado, error, y captura |
+| **P3** | Registrar pesajes correctos | Diferencia entre el neto registrado y la masa de referencia | 0 g de diferencia entre lo ingresado y lo guardado; neto = bruto − tara | 10 pesajes en Registro con masas conocidas | Tabla y exportación del Tablero |
+| **P4** | Que la lectura llegue a tiempo | Segundos entre la hora de la lectura (`measured_at`, del ESP32) y la hora de llegada al servidor (`received_at`), guardadas en `sensor_readings` | < 10 s en el 95 % de los casos | 20 envíos con el ESP32 real | Consulta a `sensor_readings` (la pantalla muestra un solo "Momento" por lectura) |
+| **P5** | Conexión estable | Lecturas recibidas / lecturas enviadas (latido cada 30 s) | ≥ 98 % durante 1 hora | ESP32 real en el hotspot que se usará en la feria | Conteo de "Últimas 24 h" en Dispositivos y Monitor serie |
 
-Los criterios de P4 y P5 son propuestos por el equipo y pueden ajustarse tras la primera prueba.
+Los criterios son propuestos por el equipo y pueden ajustarse tras la primera prueba, justificando el cambio.
 
 ## 7.3 Registro mínimo por prueba
 

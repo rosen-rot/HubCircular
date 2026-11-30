@@ -1,5 +1,7 @@
 # 6. Ventajas y Limitaciones
 
+> **Nota (30 de noviembre de 2026):** esta es la propuesta original de la semana 10 y se conserva como registro histórico. En la [plataforma publicada](https://hub-circular.vercel.app) el sensor envía lecturas **informativas** (pantalla Dispositivos) que no crean registros por sí solas: cada ingreso se registra con un **pesaje** (bruto y tara) en Registro y los retiros como **movimientos** (despacho, traslado, reutilización, rechazo o ajuste). El registro no es automático: el sensor informa y una persona registra el pesaje, para no contar ruido ni dos veces la misma masa. Ver la [regla vigente](../../../semana_16/6_regla_confirmacion.md).
+
 ## Ventajas
 
 * **Medición exacta** en kilos, que es la unidad necesaria para cuantificar lo recuperado.

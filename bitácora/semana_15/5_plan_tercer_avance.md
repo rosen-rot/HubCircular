@@ -1,5 +1,7 @@
 # 5. Plan para el Tercer Avance (26 de noviembre)
 
+> **Nota (30 de noviembre de 2026):** la meta «una bolsa debe aparecer en la plataforma como un ingreso en kg» se ajustó a lo que hace la plataforma: la lectura del sensor aparece en Dispositivos y el ingreso se registra con un pesaje en Registro ([regla vigente](../semana_16/6_regla_confirmacion.md)). La etiqueta de los datos de prueba es **DEMO**, no «SIMULADO». El resultado de este plan está en el [estado del plan de la semana 16](../semana_16/5_estado_plan.md).
+
 **Meta:** dejar el prototipo operativo. Una bolsa depositada en el contenedor debe aparecer en la plataforma como un ingreso en kg, enviado por Wi-Fi, con las primeras pruebas registradas.
 
 ## 5.1 Mejoras técnicas de esta semana

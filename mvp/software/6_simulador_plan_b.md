@@ -1,40 +1,49 @@
 # 6. Simulador y Plan B
 
-**Estado:** por construir (S10), junto con la recepción de lecturas. Detalle de escenarios en [`app/docs/09-simulador-iot.md`](app/docs/09-simulador-iot.md).
+**Estado:** ✅ construido (S10). Detalle técnico en [`app/docs/09-simulador-iot.md`](app/docs/09-simulador-iot.md).
 
 ## 6.1 Para qué sirve el simulador
 
-1. **Desarrollar sin esperar el hardware:** el software puede probar la recepción de lecturas antes de que la balanza esté calibrada.
-2. **Probar las reglas:** genera secuencias conocidas, con ingresos, ruido, duplicados y retiros.
-3. **Plan B en la feria:** si el sensor falla, la demo del software sigue funcionando.
+1. **Desarrollar sin esperar el hardware:** permite probar la recepción de lecturas antes de que la balanza esté calibrada.
+2. **Probar los casos difíciles:** duplicados, mensajes alterados, datos fuera de rango, credenciales inválidas o revocadas.
+3. **Plan B en la feria:** si el sensor falla, la pantalla Dispositivos sigue mostrando lecturas, con la etiqueta DEMO.
 
 ## 6.2 Escenarios
 
-| Escenario | Qué envía | Resultado esperado |
-| :-- | :-- | :-- |
-| `normal` | Bolsas de 0,3 a 2 kg cada pocos segundos hasta llenar el contenedor, y luego un retiro. | Un ingreso detectado por bolsa y un retiro al final. |
-| `ruido` | Pequeñas variaciones (±20 g) sin bolsas nuevas. | Ningún ingreso. |
-| `repetido` | El mismo peso estable cada 10 s. | No suma kilos de más. |
-| `duplicados` | Reenvía algunos mensajes con el mismo `messageId`. | Una sola lectura guardada. |
-| `perdida` | Omite lecturas intermedias. | El acumulado sigue cuadrando. |
-| `error` | `weightGrams` nulo con `quality = sensor_error`. | Se muestra el error, sin inventar un cero. |
+| Escenario | Resultado esperado |
+| :-- | :-- |
+| `vacio` | Lecturas visibles; ninguna captación creada. |
+| `deposito` | Lecturas 0 → 1500 → 1498 g visibles; no suma captación (requiere un pesaje registrado). |
+| `estable_repetido` | Se guardan las lecturas, pero no se suma captación: 30 × 1,5 kg no son 45 kg captados. |
+| `retiro_parcial` | Cambio visible (1500 → 500 g); el retiro lo registra un operador como movimiento. |
+| `duplicado` | Se guarda una sola lectura; el reintento responde `duplicate: true`. |
+| `alterado` | Conflicto 409: mismo `messageId` con contenido distinto. |
+| `sensor_invalido` | Se registra `sensor_error` con valores vacíos; no se inventa un cero. |
+| `fuera_de_rango` | Rechazo 400 (`fillPercent` = 130); no se guarda nada. |
+| `token_invalido` | Rechazo 401: la credencial no corresponde a ningún dispositivo. |
+| `token_revocado` | Rechazo 403 (o 401 si la credencial fue rotada). |
+| `sin_conexion` | Envía una lectura y se detiene; tras la tolerancia del dispositivo, Dispositivos lo muestra como "Dato desactualizado". |
 
-Será un script Node/TypeScript dentro de `app/scripts/`, con la clave del dispositivo de prueba en `.env.local`. Ejemplo de uso previsto:
+Uso (desde `app/`, con la credencial de un dispositivo **DEMO** en `IOT_DEVICE_TOKEN`):
 
 ```
-npm run iot:simulate -- --escenario normal --url http://127.0.0.1:3000
+npm run iot:simulate -- --list
+npm run iot:simulate -- --scenario=deposito
+npm run iot:simulate -- --scenario=todos
 ```
+
+Por defecto envía a `http://localhost:3000`. Para otra dirección se usa `IOT_BASE_URL` y la opción `--allow-remote`, solo contra un entorno con dispositivos DEMO. El servidor rechaza las lecturas del simulador en dispositivos reales.
 
 ## 6.3 Plan B en la feria
 
 | Falla | Plan B |
 | :-- | :-- |
 | La red Wi-Fi propia no funciona | Segundo hotspot (otro celular) con el mismo nombre de red y la misma contraseña. |
-| No hay internet para llegar a Supabase | PostgreSQL local en el notebook, con los mismos datos de la demo. |
-| El sensor falla | Se activa el simulador. El dashboard muestra **SIMULADO**. |
+| No hay internet para llegar a Vercel y Supabase | Plataforma y PostgreSQL local en el notebook, con los mismos datos de la demo. |
+| El sensor falla | Se usa el simulador con un dispositivo DEMO. Todo se muestra con la etiqueta **DEMO**. |
 | Falla todo el equipo | Video fechado de una prueba real, presentado como video, en un segundo notebook. |
 
-> Un plan B no debe presentar como real lo que solo fue simulado. Por eso el origen se toma del dispositivo registrado y el dashboard lo muestra siempre.
+> Un plan B no debe presentar como real lo que solo fue simulado. Por eso el origen se toma del contenedor del dispositivo y la plataforma marca como DEMO todo lo que no es real.
 
 ---
 

@@ -2,6 +2,8 @@
 
 **Estado al 19 de noviembre de 2026.**
 
+> **Actualización (26 de noviembre de 2026):** la electrónica (ESP32, HX711 y celda) quedó **montada**, y se imprimieron en 3D el soporte de la balanza y un mini basurero de demostración. **Falta calibrar la balanza.** Ver [semana 16](../../bitácora/semana_16/3_avance_equipo.md).
+
 ## 2.1 Componentes del MVP
 
 | Componente | Cantidad | Función | Estado |

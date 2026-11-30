@@ -10,21 +10,21 @@
 | Base de datos | **PostgreSQL** en **Supabase** (o local para pruebas) | Usuarios, contenedores, pesajes, lotes, movimientos y lecturas. Migraciones SQL versionadas en `app/db/migrations/`. |
 | Autenticación | Sesión propia o Supabase Auth | Roles de administrador, operador y lector. |
 | Exportación | `write-excel-file` | Descarga en Excel o CSV. |
-| Simulador | Script Node/TypeScript *(por construir)* | Envía lecturas falsas por la misma API que el ESP32. |
+| Simulador | Script Node/TypeScript (`app/scripts/iot-simulator.ts`) | Envía lecturas falsas por la misma API que el ESP32, solo a dispositivos DEMO. |
+| Despliegue | **Vercel** (región São Paulo, `gru1`, junto a Supabase `sa-east-1`) | Publica la plataforma en https://hub-circular.vercel.app. |
 | Pruebas | **Vitest** (unitarias e integración) y **Playwright** (de punta a punta, con revisión de accesibilidad) | Verifican reglas, permisos y pantallas. |
 
 ```
-┌────────────── Red Wi-Fi propia (hotspot del celular, 2,4 GHz) ──────────────┐
-│                                                                              │
-│  ESP32 ──HTTP POST /api/iot/v1/readings──▶ Notebook: Next.js (puerto 3000)   │
-│                                            ├─ API + reglas de medición       │
-│  Simulador ──────── misma API ───────────▶ ├─ Dashboard (navegador)          │
-│                                            └──────────┬──────────────────────┘
-│                                                       │ internet del hotspot
-└───────────────────────────────────────────────────────┼──────────────────────┘
-                                                        ▼
-                                          PostgreSQL en Supabase
-                                 (plan B sin internet: PostgreSQL local)
+ESP32 (Wi-Fi 2,4 GHz, hotspot) ──HTTPS POST /api/iot/v1/readings──┐
+                                                                   ▼
+Navegador (operador, stand) ────── HTTPS ──────▶ Vercel: Next.js (hub-circular.vercel.app)
+                                                 ├─ API (lecturas, pesajes, exportación)
+Simulador (npm run iot:simulate, solo DEMO) ───▶ └─ Pantallas (Inicio, Registro, Dispositivos…)
+                                                           │
+                                                           ▼
+                                                 PostgreSQL en Supabase (sa-east-1)
+
+Plan B sin internet: Next.js + PostgreSQL local en el notebook (http://<IP>:3000).
 ```
 
 **Límite de seguridad:** el ESP32 **nunca** se conecta directamente a la base de datos. Solo conoce su propia clave de dispositivo, que únicamente sirve para enviar lecturas.
@@ -35,7 +35,7 @@ El código está en [`app/`](app/README.md), organizado por módulos de dominio:
 
 ```
 app/
-  db/migrations/        ← SQL versionado (0001 a 0010)
+  db/migrations/        ← SQL versionado (0001 a 0012)
   db/seed/              ← datos DEMO
   src/app/              ← pantallas y rutas de la API
   src/modules/
@@ -45,23 +45,22 @@ app/
     inventory/          ← saldos
     movements/          ← trazabilidad: movimientos y destinos
     indicators/ inicio/ ← tablero, cobertura y descarga de datos
-    telemetry/          ← lecturas del ESP32 (por construir)
+    opportunities/      ← reglas de oportunidades de mejora
+    devices/            ← dispositivos, lecturas del ESP32 y llenado
   tests/{unit,integration,e2e}/
-  scripts/              ← migraciones, respaldos y diagnóstico de la base
+  scripts/              ← migraciones, respaldos, diagnóstico de la base y simulador IoT
 ```
 
 ## 2.3 Red en la feria: mostrar que los datos llegan por Wi-Fi
 
 | Punto | Decisión |
 | :-- | :-- |
-| **Red** | **Red propia en 2,4 GHz** (hotspot de un celular), no la del campus. El ESP32 no se conecta a redes de 5 GHz y las redes institucionales suelen tener portal de inicio de sesión o bloquear la comunicación entre equipos. |
-| **Servidor** | La plataforma corre en un notebook con `npm run build` y luego `npm run start -- -H 0.0.0.0 -p 3000`, para que sea visible en la red. |
-| **Dirección del servidor** | El notebook debe tener siempre la **misma IP** en el hotspot, configurada en el ESP32. Ejemplo: `http://192.168.43.10:3000/api/iot/v1/readings`. |
-| **Firewall** | Permitir el **puerto 3000** en el firewall de Windows del notebook. Si no, el ESP32 no logra conectarse aunque esté en la misma red. |
-| **Base de datos** | Supabase necesita internet, que entrega el mismo hotspot. **Plan B:** PostgreSQL local en el notebook (`app/scripts/windows/postgres-local.ps1`), para no depender de internet. |
-| **HTTP en la demo** | En la red cerrada de la feria se usa HTTP. Para un uso real en el Hub se requiere HTTPS. |
-| **Hacer visible el Wi-Fi** | El dashboard muestra la **conexión del sensor**: en línea / sin señal, segundos desde la última lectura y señal Wi-Fi (RSSI). |
-| **Latido** | El ESP32 envía una lectura cada 30 s aunque no cambie el peso, para que se vea que la conexión está activa. |
+| **Red** | **Red propia en 2,4 GHz** (hotspot de un celular), no la del campus. El ESP32 no se conecta a redes de 5 GHz y las redes institucionales suelen tener portal de inicio de sesión. |
+| **Servidor** | La plataforma publicada en Vercel. El firmware apunta a `https://hub-circular.vercel.app` y valida el certificado (ver [firmware](../hardware/4_firmware.md)). |
+| **Base de datos** | Supabase, a la que llega Vercel. El hotspot solo necesita dar internet al ESP32 y al notebook del stand. |
+| **Plan B sin internet** | Notebook con `npm run build` y `npm run start -- -H 0.0.0.0 -p 3000`, PostgreSQL local (`app/scripts/windows/postgres-local.ps1`) y el ESP32 apuntando a `http://<IP del notebook>:3000` (puerto 3000 permitido en el firewall de Windows). |
+| **Hacer visible el Wi-Fi** | La pantalla **Dispositivos** muestra el estado (**En línea**, **Dato desactualizado** tras los minutos de tolerancia del dispositivo, 15 por defecto, **Sin datos aún** o **Revocado**), el último contacto ("hace 2 min") y las últimas lecturas. Se actualiza al recargar la página. La señal Wi-Fi (RSSI) no se envía: se ve solo en el Monitor serie. |
+| **Latido** | El ESP32 envía una lectura cada 30 s aunque no cambie el peso, para que el último contacto se mantenga al día. |
 
 ---
 

@@ -9,7 +9,7 @@ Este documento es el **contrato entre el hardware y el software**. Si cambia, de
 ```http
 Content-Type: application/json
 Authorization: Bearer <clave exclusiva del dispositivo>
-Idempotency-Key: <mismo valor que messageId>
+Idempotency-Key: <mismo valor que messageId>   (opcional)
 ```
 
 **Cuerpo (JSON):**
@@ -31,7 +31,7 @@ Idempotency-Key: <mismo valor que messageId>
 | Campo | Tipo | Obligatorio | Descripción |
 | :-- | :-- | :-- | :-- |
 | `schemaVersion` | entero | Sí | Versión del contrato (hoy `1`). |
-| `deviceId` | texto | Sí | Identifica al ESP32 o al simulador. |
+| `deviceId` | texto | Sí | Código del dispositivo; debe coincidir con el de la credencial, o se rechaza. |
 | `messageId` | texto (UUID) | Sí | Único por mensaje. Si el ESP32 reintenta un envío, repite el mismo `messageId` y el servidor no lo guarda dos veces. |
 | `measuredAt` | fecha ISO | **Sí** | Hora del ESP32, obtenida por NTP (el firmware no envía hasta sincronizarla). Si es imposible, el servidor usa su propia hora; **siempre** registra la hora de llegada. |
 | `weightGrams` | entero o `null` | Sí | Peso estable en gramos. `null` si el sensor falla o no está calibrado. |
@@ -40,7 +40,8 @@ Idempotency-Key: <mismo valor que messageId>
 | `quality` | texto | Sí | `stable`, `unstable`, `uncalibrated` o `sensor_error`. |
 | `firmwareVersion` | texto | No | Versión del firmware. |
 
-* El **contenedor** y el **origen** (`sensor` o `simulador`) se obtienen del dispositivo registrado en el servidor, no del mensaje. Así el simulador no puede hacerse pasar por el sensor.
+* El **contenedor** y el **origen** (real o DEMO) se obtienen del dispositivo registrado en el servidor, no del mensaje: el dispositivo hereda el origen de su contenedor. Las lecturas con firmware `sim-…` (el simulador) solo se aceptan en dispositivos DEMO, para que lo simulado no se mezcle con datos reales.
+* La lectura se guarda como **dato de sensor**: no crea pesajes, lotes ni movimientos.
 * El ESP32 **nunca** recibe credenciales de la base de datos ni de Supabase.
 
 **Respuestas:**
@@ -52,7 +53,7 @@ Idempotency-Key: <mismo valor que messageId>
 | `409` | Mismo `messageId` con contenido distinto |
 | `400` | Datos inválidos (por ejemplo, `fillPercent` = 130) |
 | `401` / `403` | Clave inválida o dispositivo desactivado |
-| `429` | Demasiados envíos seguidos |
+| `429` | Más de 60 lecturas nuevas por minuto del mismo dispositivo |
 
 ### Acuerdos entre hardware y software (cerrados el 26-11-2026)
 
@@ -87,7 +88,7 @@ El resto de las acciones (movimientos, destinos, usuarios) se hacen desde las pa
 | Cobertura | `measurement_schedules`, `measurement_zero_confirmations` | ✅ |
 | Sensor | `devices` (clave guardada como hash), `sensor_readings` (todo lo que llega, sin modificar) | ✅ |
 
-* `sensor_readings` guarda **todas las lecturas tal como llegan**, separadas de los pesajes. Si se cambia un umbral, los ingresos se pueden recalcular desde las lecturas.
+* `sensor_readings` guarda **todas las lecturas tal como llegan**, separadas de los pesajes, sin modificarlas ni borrarlas. Quedan disponibles para un análisis futuro; hoy no se calculan ingresos desde ellas.
 * Las fechas se guardan en UTC y se muestran en hora de Santiago.
 * Los datos de prueba están etiquetados **DEMO** y no se mezclan con mediciones reales.
 

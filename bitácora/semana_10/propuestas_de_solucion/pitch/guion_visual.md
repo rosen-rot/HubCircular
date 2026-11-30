@@ -1,5 +1,7 @@
 # 21. Guion visual de la presentación
 
+> **Nota (30 nov 2026):** la recomendación 3 ("no de software ya implementado") quedó desactualizada: la plataforma ya está construida y publicada (https://hub-circular.vercel.app), y el diagrama QR → pesaje → lote → despacho coincide con ella. La plataforma no genera la imagen del QR (solo el enlace), y la prueba piloto en el Hub aún no se ha realizado. Para la feria se usa el [pitch de 5 minutos](../../../semana_14/10_pitch_feria.md).
+
 ## Pitch de 1 minuto
 
 Idealmente una sola diapositiva con logo/nombre, una línea sobre el problema, un flujo de cuatro pasos **QR → Pesaje → Seguimiento → Indicadores**, y el eslogan.

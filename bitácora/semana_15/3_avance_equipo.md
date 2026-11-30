@@ -1,5 +1,7 @@
 # 3. Avance del Equipo
 
+> **Nota (30 de noviembre de 2026):** en la plataforma no existe un tipo de movimiento «retiro»: los tipos son traslado, despacho (entrega a un gestor), reutilización, rechazo y ajuste. La «pantalla con la plataforma en vivo» del stand corresponde a Dispositivos, la tarjeta de sensores de Inicio y el Tablero, que se actualizan al recargar la página. El avance siguiente está en la [semana 16](../semana_16/3_avance_equipo.md).
+
 Respuestas del equipo a las cuatro preguntas de la tutoría del segundo avance (10 minutos por equipo).
 
 ## 3.1 ¿Qué hicimos? ¿Cómo vamos?

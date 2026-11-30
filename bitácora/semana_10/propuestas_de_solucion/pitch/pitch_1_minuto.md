@@ -1,5 +1,7 @@
 # 19. Pitch de 1 minuto
 
+> **Nota (30 nov 2026):** La plataforma ya está construida y publicada (https://hub-circular.vercel.app), y este flujo (QR → pesaje → lote → despacho → indicadores y recomendaciones) coincide en lo esencial con ella. Matices: la plataforma no genera la imagen del QR, solo el enlace que abre Registro con el contenedor precargado. La prueba piloto en el Hub aún no se ha realizado. Para la feria se usa el [pitch de 5 minutos](../../../semana_14/10_pitch_feria.md).
+
 **Duración orientativa:** 55–65 segundos según velocidad, pausas y énfasis.  
 **Enfoque:** problema, propuesta y valor de forma breve.
 

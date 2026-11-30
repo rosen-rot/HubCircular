@@ -1,5 +1,7 @@
 # 4. Protocolo de Pruebas, Datos y Fallas
 
+> **Nota (30 de noviembre de 2026):** la pregunta «¿el ingreso detectado por el sensor cuenta solo o lo confirma un operador?» quedó resuelta por la plataforma: las lecturas del sensor son informativas y la captación cambia solo cuando una persona registra un pesaje ([regla vigente](../semana_16/6_regla_confirmacion.md)). La plataforma ya recibe lecturas y no existe una etiqueta «SIMULADO»: los datos de prueba se etiquetan **DEMO**. Ver [pruebas de la semana 16](../semana_16/4_pruebas_datos_fallas.md).
+
 Consolidación del segundo avance: cómo vamos a probar, qué datos tenemos hoy y qué problemas encontramos.
 
 ## 4.1 Protocolo de pruebas
