@@ -15,16 +15,16 @@
 
 ## 3.2 Celda de carga → HX711
 
-| Cable (colores habituales) | Pin HX711 |
+La celda recibida es de **medio puente, con 3 cables**. Sus cables se identificaron con multímetro el 30 de noviembre (ver [Componentes y Estado](2_componentes_estado.md#22-la-celda-recibida-tiene-3-cables)):
+
+| Cable de la celda | Pin HX711 |
 | :-- | :-- |
-| Rojo | E+ |
-| Negro | E− |
-| Verde | A+ |
-| Blanco | A− |
+| Blanco (extremo) | E+ |
+| Negro (extremo) | E− |
+| Rojo (punto medio) | A− |
+| Punto medio de **2 resistencias de 1 kΩ en serie** entre E+ y E− | A+ |
 
-Esta tabla corresponde a una celda de **4 cables**. La celda recibida tiene **3 cables**: antes de conectarla hay que identificar sus cables y completar el puente (ver [Componentes y Estado](2_componentes_estado.md#22-la-celda-recibida-tiene-3-cables)).
-
-Los colores pueden variar según el fabricante: hay que confirmarlos con la hoja de datos de la celda recibida. Si el peso aumenta en negativo al cargar la celda, se invierten A+ y A− (o el signo del factor de calibración).
+Con una celda de barra de **4 cables**, la conexión habitual es rojo → E+, negro → E−, verde → A+ y blanco → A−, pero los colores varían según el fabricante: hay que confirmarlos con su hoja de datos. Si el peso aumenta en negativo al cargar la celda, se invierten A+ y A− (o el signo del factor de calibración).
 
 ## 3.3 Resumen de pines
 

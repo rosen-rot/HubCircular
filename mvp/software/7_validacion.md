@@ -29,6 +29,8 @@ La plataforma **no calcula ingresos ni retiros** desde las lecturas (ver [Reglas
 
 Los criterios son propuestos por el equipo y pueden ajustarse tras la primera prueba, justificando el cambio.
 
+> **Primeras pruebas con el ESP32 real (30 de noviembre de 2026, preliminares):** P1 parcial, con 136 lecturas guardadas en 24 h y 0 duplicados; P4 y P5 pendientes. Se hicieron en una red doméstica, no en el hotspot de la feria. Detalle en la [validación del hardware](../hardware/7_validacion.md#71-resultados-preliminares-30-de-noviembre-de-2026).
+
 ## 7.3 Registro mínimo por prueba
 
 * **Antes:** objetivo, procedimiento y materiales, criterio de aceptación.
