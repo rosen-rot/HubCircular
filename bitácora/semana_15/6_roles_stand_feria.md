@@ -19,7 +19,7 @@ Como todos deben poder explicar la solución, cada integrante ensayará la visit
 | Elemento | Qué mostrará |
 | :-- | :-- |
 | **Prototipo** | El contenedor con la balanza, para que los visitantes depositen una bolsa. |
-| **Pantalla con la plataforma** | Dispositivos y la tarjeta de sensores de Inicio (estado, peso del sensor y llenado), Registro y el Tablero de indicadores. |
+| **Pantalla con la plataforma** | Dispositivos y la tarjeta de sensores de Inicio (estado y peso del sensor), Registro y el Tablero de indicadores. |
 | **Evidencia** | Resultados de las pruebas: precisión de la balanza, tiempo de llegada de la lectura a la plataforma y sus limitaciones. |
 | **Señalética** | Nombre del proyecto, el problema en una frase y un esquema de cómo funciona, legible a distancia. |
 | **Decoración** | Por definir, con una imagen natural y acorde al reciclaje. |

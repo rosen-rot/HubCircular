@@ -19,7 +19,7 @@
 
 // --- Sensores (1 = conectado, 0 = no conectado) --------------------------------------------------
 #define USAR_BALANZA     1
-#define USAR_ULTRASONICO 1
+#define USAR_ULTRASONICO 0   // descartado (30 nov): el prototipo no usa sensor de llenado
 
 // --- Pines (mvp/hardware/3_conexiones.md) --------------------------------------------------------
 #define PIN_HX711_DT  19

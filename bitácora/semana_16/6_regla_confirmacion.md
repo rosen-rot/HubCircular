@@ -15,7 +15,7 @@ Una variación de peso no siempre es una bolsa nueva: alguien puede apoyarse en 
 
 ## 6.3 Qué cambia para la feria
 
-* **En la demo:** al depositar una bolsa en el mini basurero, al recargar **Dispositivos** aparece la lectura del sensor: el peso total sobre la balanza, el llenado y el estado «En línea». Luego, el operador registra el pesaje en **Registro**. Ese pesaje suma a «Reciclable captado» en Inicio y en el Tablero, y su lote aparece en **Lotes**.
+* **En la demo:** al depositar una bolsa en el mini basurero, al recargar **Dispositivos** aparece la lectura del sensor: el peso total sobre la balanza y el estado «En línea». Luego, el operador registra el pesaje en **Registro**. Ese pesaje suma a «Reciclable captado» en Inicio y en el Tablero, y su lote aparece en **Lotes**.
 * **En el pitch:** no decir que la bolsa "se registra sola" ni que "nadie escribe nada". El mensaje correcto es que **el sensor mide y muestra el estado del contenedor, y la persona registra el pesaje**, para que los indicadores sean confiables.
 
 ---

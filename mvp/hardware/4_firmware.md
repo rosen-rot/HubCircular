@@ -68,7 +68,7 @@ Copiar `config.example.h` como `config.h` (que **no se sube a GitHub**) y comple
 * Con `https://` el certificado del servidor **se valida** (raíces en `certificados.h`).
 * El ESP32 solo se conecta a redes de **2,4 GHz**: el hotspot debe configurarse en esa banda.
 * Si se pierde el Wi-Fi, el ESP32 intenta reconectarse cada 5 s sin detener la lectura de los sensores.
-* `USAR_BALANZA` y `USAR_ULTRASONICO` permiten probar con un solo sensor conectado.
+* `USAR_BALANZA` y `USAR_ULTRASONICO` permiten probar con un solo sensor conectado. **En el prototipo `USAR_ULTRASONICO` vale 0** (sensor de llenado descartado el 30 nov): `distanceMm` y `fillPercent` van en `null`.
 
 **LED integrado:** parpadeo rápido = sin Wi-Fi · fijo = conectado · apagado breve = lectura enviada · parpadeo lento = el servidor rechazó la lectura (revisar el Monitor serie).
 
@@ -92,7 +92,7 @@ firmware/
 1. Cargar `calibracion` → `r` (las lecturas crudas deben cambiar al presionar la celda) → `z` → `c <gramos>` → `p` para verificar → `g` para guardar.
 2. Crear el dispositivo en la plataforma: **Dispositivos → Crear** (administrador), con código `HUB-ESP32-001` y el contenedor donde va la balanza. El dispositivo hereda el origen de ese contenedor. Hoy la plataforma no tiene pantalla para crear contenedores (el catálogo viene de datos semilla DEMO), así que hay que **verificar en Supabase si existe un contenedor real**; si solo hay DEMO, la demo se presenta como DEMO. El token se muestra **una sola vez**: cópielo al `config.h`.
 3. Completar `config.h` y cargar `hubcircular_esp32`. En el Monitor serie (115200) debe aparecer `[red] conectada` y luego `[envio] OK 202`.
-4. Abrir **Dispositivos** en la plataforma: el dispositivo debe estar «En línea» y la última lectura debe cambiar al cargar la plataforma. El estado y el llenado también aparecen en **Inicio** y **Contenedores**.
+4. Abrir **Dispositivos** en la plataforma: el dispositivo debe estar «En línea» y la última lectura debe cambiar al cargar la plataforma. El estado del sensor también aparece en **Inicio** y **Contenedores**; como el prototipo no envía llenado, Contenedores no muestra porcentaje.
 
 ---
 

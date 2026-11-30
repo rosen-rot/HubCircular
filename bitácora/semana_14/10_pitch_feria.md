@@ -12,7 +12,7 @@ Pitch para la [Feria Capstone del 3 de diciembre](3_anuncios_feria.md#pitch-de-l
 
 ### Qué es HubCircular
 
-Un **contenedor con balanza y sensores, conectado a una plataforma web**. El sensor envía por wifi el peso y el llenado del contenedor, que se ven en la pantalla **Dispositivos**. El operador escanea el QR del contenedor, registra el peso bruto y la tara en **Registro**, y ese pesaje crea un **lote trazable** que suma a «Reciclable captado» en los indicadores.
+Un **contenedor con balanza y sensores, conectado a una plataforma web**. El sensor envía por wifi el peso del contenedor, que se ven en la pantalla **Dispositivos**. El operador escanea el QR del contenedor, registra el peso bruto y la tara en **Registro**, y ese pesaje crea un **lote trazable** que suma a «Reciclable captado» en los indicadores.
 
 ### Lo que sabemos (y de dónde viene)
 
@@ -22,7 +22,7 @@ Un **contenedor con balanza y sensores, conectado a una plataforma web**. El sen
 | Caso concreto | El PLA de las impresoras 3D y los desechos de resina **no se gestionan**: se acumulan sin registro ni destino. | [Visita al Hub, semana 7](../semana_7/3_informacion_recopilada.md) | ✅ Fuente primaria |
 | Oportunidad | El Hub quiere reutilizar ese plástico, por ejemplo en **planchas de plástico reciclado**. | [Visita al Hub, semana 7](../semana_7/3_informacion_recopilada.md) | ✅ Fuente primaria |
 | Afectados | Administración del Hub (sin datos para presupuestos ni directrices municipales) y personal de aseo (sin procedimientos, teme más carga). | [Semana 4](../semana_4/2_a_quien_le_ocurre.md) | Diagnóstico del equipo |
-| Solución | Celda de carga + HX711 + ESP32 + sensor ultrasónico → wifi → plataforma web (Next.js + PostgreSQL) → pantalla Dispositivos (lecturas informativas) + Registro, Lotes, Tablero y Oportunidades. | [MVP](../../mvp/README.md) | 🟡 Plataforma publicada; electrónica montada; balanza sin calibrar |
+| Solución | Celda de carga + HX711 + ESP32 → wifi → plataforma web (Next.js + PostgreSQL) → pantalla Dispositivos (lecturas informativas) + Registro, Lotes, Tablero y Oportunidades. | [MVP](../../mvp/README.md) | 🟡 Plataforma publicada; electrónica montada; balanza sin calibrar |
 | Decisión | Se compararon 3 alternativas (pesaje manual con QR, sensor de conteo, pesaje automático). | [Semana 10](../semana_10/propuestas_de_solucion/README.md) | ✅ Documentado |
 | Reglas | Las lecturas del sensor no suman captación: solo cuenta el pesaje que registra una persona. Cada pesaje crea un lote, y los despachos descuentan su saldo, así que no hay doble conteo. Las reglas automáticas (diferencias, umbral de 50 g, retiro automático) **no se implementaron**. | [Regla de confirmación](../semana_16/6_regla_confirmacion.md) | ✅ Implementado |
 | Pruebas | Criterios definidos: error ≤ ±20 g o ±2 % y < 10 s hasta que la lectura llega a la plataforma. | [Hardware](../../mvp/hardware/7_validacion.md) · [Software](../../mvp/software/7_validacion.md) | ⏳ Sin ejecutar |
@@ -120,7 +120,7 @@ Por qué importa, en una frase: *el Hub Providencia quiere reutilizar su plásti
 >
 > *(Fernanda deposita la bolsa. Vicente espera unos segundos y **recarga la página**: la pantalla no se actualiza sola.)*
 >
-> Miren la pantalla. Llegó una lectura por wifi desde el contenedor: el peso del sensor marca **[peso medido]**, con la hora, y el estado dice **En línea**. El llenado estimado subió a **[porcentaje]**.
+> Miren la pantalla. Llegó una lectura por wifi desde el contenedor: el peso del sensor marca **[peso medido]**, con la hora, y el estado dice **En línea**.
 >
 > Esta lectura es informativa: todavía no suma a los indicadores. ¿Por qué? Porque una variación de peso no siempre es una bolsa nueva: alguien puede apoyarse o sacar algo.
 >
@@ -208,7 +208,7 @@ Por qué importa, en una frase: *el Hub Providencia quiere reutilizar su plásti
 
 | # | Pregunta | Respuesta breve |
 | :-: | :-- | :-- |
-| 1 | **¿Por qué no compraron una balanza comercial?** | La comparamos ([semana 11](../semana_11/8_sistema_pesaje_iot.md)). Mide bien, pero no está conectada: no avisa el estado ni el llenado del contenedor, y no deja el dato en la plataforma. La usamos como referencia para calibrar la nuestra. |
+| 1 | **¿Por qué no compraron una balanza comercial?** | La comparamos ([semana 11](../semana_11/8_sistema_pesaje_iot.md)). Mide bien, pero no está conectada: no informa el estado del contenedor, y no deja el dato en la plataforma. La usamos como referencia para calibrar la nuestra. |
 | 2 | **¿Qué pasa si se cae el wifi?** | La plataforma marca el sensor como "Dato desactualizado" cuando pasan los minutos de tolerancia sin lecturas (15 por defecto, configurable por dispositivo), y el ESP32 intenta reconectarse. Los indicadores no se afectan, porque la captación sale de los pesajes registrados, no de las lecturas del sensor. Lo que se pierde son las lecturas informativas del corte. |
 | 3 | **¿Cuánto cuesta?** | Las piezas que compramos, la celda y el HX711, costaron cerca de $4.800. El ESP32, el sensor y los cables venían en un kit. Todavía no calculamos el costo completo por contenedor con estructura y servidor; es parte de la fase 2. |
 | 4 | **¿Lo probaron en el Hub?** | Todavía no. Validamos el problema en la visita y probamos el prototipo con masas conocidas. El piloto en el Hub es el siguiente paso. |

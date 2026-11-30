@@ -31,7 +31,7 @@ Alineado con el [plan del curso para las últimas semanas](../../bitácora/seman
 | No hay internet en la feria para llegar a Vercel y Supabase | Plataforma y PostgreSQL local en el notebook, probados antes del 1 de diciembre. |
 | La red del lugar no permite la conexión | Hotspot propio en 2,4 GHz, probado en el campus antes de la feria. |
 | El firewall de Windows bloquea al ESP32 (solo en el plan B local) | Abrir el puerto 3000 y probarlo antes de la feria. |
-| La balanza no se alcanza a calibrar | El firmware envía «Sin calibrar» sin peso. La demo muestra la conexión y el llenado, y el pesaje se registra a mano en Registro. |
+| La balanza no se alcanza a calibrar | El firmware envía «Sin calibrar» sin peso. La demo muestra la conexión (estado «En línea» y calidad «Sin calibrar»), y el pesaje se registra a mano en Registro. |
 | Algo falla en el notebook de la feria | Las pruebas completas ya pasaron en Windows (Vitest 452/452 y Playwright 97/97); repetir una prueba manual en ese notebook antes de la feria. |
 
 ---

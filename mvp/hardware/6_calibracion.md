@@ -21,6 +21,8 @@ Con la plataforma vacía, registrar lecturas durante 10 minutos. La variación m
 
 ## 6.3 Nivel de llenado
 
+> **Descartado (30 nov 2026):** el equipo decidió no trabajar con el sensor de llenado. Esta sección se conserva como referencia; el firmware lo tiene desactivado (`USAR_ULTRASONICO 0`) y envía `distanceMm` y `fillPercent` en `null`.
+
 1. Con el contenedor vacío, medir la distancia: `distancia_vacío`.
 2. Medir la distancia hasta la línea de llenado máximo: `distancia_lleno`.
 3. Verificar con alturas conocidas (por ejemplo, cajas o un objeto plano a 25 %, 50 % y 75 %).

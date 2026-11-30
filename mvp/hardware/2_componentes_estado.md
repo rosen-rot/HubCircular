@@ -9,11 +9,11 @@
 | Componente | Cantidad | Función | Estado |
 | :-- | :-- | :-- | :-- |
 | ESP32-WROOM-32D DevKit con shield y cable USB | 1 | Procesa las lecturas y las envía por Wi-Fi. | ✅ Recibido. Programa de prueba cargado: responde por el monitor serie. Wi-Fi sin probar. |
-| Sensor ultrasónico (modelo por confirmar, se asume HC-SR04) | 1 | Nivel de llenado. | ✅ Recibido, sin conectar ni probar. |
+| Sensor ultrasónico (modelo por confirmar, se asume HC-SR04) | 1 | Nivel de llenado. | ❌ No se usará: el equipo descartó el sensor de llenado (30 nov). |
 | Protoboard y cables Dupont | 1 set | Conexiones de prueba. | ✅ Recibido |
 | **Celda de carga "50 kg"** | 1 | Mide el peso. | ✅ Recibida. **Tiene 3 cables** (rojo, negro, blanco): probablemente es de medio puente (ver 2.2). Sin medir. |
 | **Módulo HX711** | 1 | Digitaliza la señal de la celda. | ✅ Recibido. **Pines por soldar.** Sin prueba eléctrica. |
-| Resistencias de 1 kΩ | Varias | Divisor de voltaje para el ECHO del ultrasónico y, posiblemente, completar el puente de la celda. | 🛒 Compradas el 18 de noviembre, por confirmar su retiro y sus valores reales. |
+| Resistencias de 1 kΩ | Varias | Divisor de voltaje para el ECHO del ultrasónico (ya no se usa) y, posiblemente, completar el puente de la celda. | 🛒 Compradas el 18 de noviembre, por confirmar su retiro y sus valores reales. |
 | Contenedor | 1 | Recipiente de residuos. | ✅ Disponible |
 | Base y plataforma rígidas, tornillos y separadores | 1 set | Estructura de pesaje. | ✅ Disponible |
 | Masas de referencia | 3–4 | Calibración (por ejemplo: 0,5 kg, 1 kg, 2 kg y 5 kg). | ✅ Disponible |

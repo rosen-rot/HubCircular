@@ -35,8 +35,8 @@ Idempotency-Key: <mismo valor que messageId>   (opcional)
 | `messageId` | texto (UUID) | Sí | Único por mensaje. Si el ESP32 reintenta un envío, repite el mismo `messageId` y el servidor no lo guarda dos veces. |
 | `measuredAt` | fecha ISO | **Sí** | Hora del ESP32, obtenida por NTP (el firmware no envía hasta sincronizarla). Si es imposible, el servidor usa su propia hora; **siempre** registra la hora de llegada. |
 | `weightGrams` | entero o `null` | Sí | Peso estable en gramos. `null` si el sensor falla o no está calibrado. |
-| `distanceMm` | entero o `null` | Sí (puede ser `null`) | Distancia del HC-SR04 al contenido, en mm. |
-| `fillPercent` | número 0–100 o `null` | Sí (puede ser `null`) | Llenado estimado. Es aproximado: no equivale a kilos. |
+| `distanceMm` | entero o `null` | Sí (puede ser `null`) | Distancia del HC-SR04 al contenido, en mm. El prototipo no usa este sensor: envía `null`. |
+| `fillPercent` | número 0–100 o `null` | Sí (puede ser `null`) | Llenado estimado. Es aproximado: no equivale a kilos. El prototipo envía `null`. |
 | `quality` | texto | Sí | `stable`, `unstable`, `uncalibrated` o `sensor_error`. |
 | `firmwareVersion` | texto | No | Versión del firmware. |
 

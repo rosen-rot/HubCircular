@@ -9,7 +9,7 @@
 El diseño considera:
 
 * Contenedor sobre una **plataforma de madera** con la celda de carga entre la base y la plataforma.
-* **Sensor ultrasónico** en la tapa, apuntando hacia los residuos.
+* ~~**Sensor ultrasónico** en la tapa, apuntando hacia los residuos.~~ Descartado (30 nov).
 * **Caja transparente** al costado con el ESP32, el HX711 y la protoboard, para que los visitantes de la feria vean la electrónica.
 
 Al construirlo hay que corregir dos detalles de la imagen:
@@ -17,7 +17,7 @@ Al construirlo hay que corregir dos detalles de la imagen:
 | Detalle en la imagen | Problema | Corrección |
 | :-- | :-- | :-- |
 | Soportes metálicos en las esquinas que unen la plataforma con la base | Parte del peso se iría por los soportes y no por la celda, y la medición quedaría por debajo del peso real. | La plataforma debe apoyarse **solo en la celda**. Los soportes laterales, si se usan, deben quedar con holgura y sin tocar la plataforma. |
-| Sensor en una tapa que se abre | Con la tapa abierta, el sensor apunta hacia un lado y mide cualquier cosa. | Medir el llenado **solo con la tapa cerrada** (el firmware descarta lecturas fuera de rango) o fijar el sensor en un soporte fijo sobre el borde del contenedor. |
+| ~~Sensor en una tapa que se abre~~ (ya no aplica) | Con la tapa abierta, el sensor apunta hacia un lado y mide cualquier cosa. | Medir el llenado **solo con la tapa cerrada** (el firmware descarta lecturas fuera de rango) o fijar el sensor en un soporte fijo sobre el borde del contenedor. |
 
 ## 5.1 Sistema de pesaje
 
@@ -39,6 +39,8 @@ Al construirlo hay que corregir dos detalles de la imagen:
 * La electrónica va fija a la base, lejos de donde caen los residuos.
 
 ## 5.2 Sensor de llenado
+
+> **Descartado (30 nov 2026):** el equipo decidió no trabajar con el sensor de llenado. Esta sección se conserva como referencia; el firmware lo tiene desactivado (`USAR_ULTRASONICO 0`) y envía `distanceMm` y `fillPercent` en `null`.
 
 * Se instala en la **tapa**, apuntando hacia el fondo.
 * Debe quedar al menos a **5 cm** del nivel máximo de llenado (el HC-SR04 no mide bien a menos de 2–3 cm).
