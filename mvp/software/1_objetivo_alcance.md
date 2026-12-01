@@ -34,7 +34,7 @@ Probado con **datos ficticios** (etiquetados DEMO), no con mediciones reales del
 
 ## 1.4 Supuestos
 
-* El ESP32 envía el **peso total estable**. El **servidor** guarda cada lectura como dato de sensor y **no** decide ingresos ni retiros: esos los registra una persona (ver [Reglas de Medición](4_reglas_medicion.md) y el [firmware del ESP32](../hardware/4_firmware.md)).
+* El ESP32 envía el **peso estable del contenido** (sin el contenedor: hace la tara al encender con el contenedor vacío; decisión del 1-12). El **servidor** guarda cada lectura como dato de sensor y **no** decide ingresos ni retiros: esos los registra una persona (ver [Reglas de Medición](4_reglas_medicion.md) y el [firmware del ESP32](../hardware/4_firmware.md)).
 * Las lecturas del sensor se guardan **separadas** de los pesajes, para que un dato del sensor nunca se cuente en los indicadores.
 
 ---

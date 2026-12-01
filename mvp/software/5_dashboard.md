@@ -29,7 +29,7 @@ La plataforma está publicada en https://hub-circular.vercel.app (plan B: `http:
 | **Aviso fijo** | "Las lecturas de los sensores son datos informativos: no suman captación ni crean lotes." |
 | **Nuevo dispositivo** (administrador) | Crear un dispositivo asociado a un contenedor y obtener su credencial (se muestra una sola vez). También se puede rotar o revocar la credencial. |
 | **Estado** | **En línea**, **Dato desactualizado** (sin lecturas durante más minutos que la tolerancia del dispositivo: 15 por defecto, configurable de 1 a 1440), **Sin datos aún** o **Revocado**. Muestra el último contacto. |
-| **Última lectura** | Peso del sensor (peso total sobre la balanza) y calidad (**Estable**, **Inestable**, **Sin calibrar** o **Error de sensor**). |
+| **Última lectura** | Peso del sensor (peso del contenido, sin el contenedor) y calidad (**Estable**, **Inestable**, **Sin calibrar** o **Error de sensor**). |
 | **Últimas lecturas** | Tabla con las últimas 15 lecturas y el conteo de las últimas 24 horas. |
 
 La pantalla **se actualiza al recargar la página**. No tiene botón para confirmar lecturas, ni muestra la señal Wi-Fi (RSSI).

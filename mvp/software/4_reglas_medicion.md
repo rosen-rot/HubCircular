@@ -6,7 +6,7 @@
 
 | Nivel | Qué es | Dónde se ve | ¿Suma a los indicadores? |
 | :-- | :-- | :-- | :-- |
-| **Lectura del sensor** | Lo que envía el ESP32: peso total sobre la balanza y calidad. Se guarda tal como llega. | **Dispositivos** (estado, último contacto, última lectura y últimas 15 lecturas). En Inicio y Contenedores aparece el estado del sensor. | **No.** No crea pesajes, lotes ni movimientos. |
+| **Lectura del sensor** | Lo que envía el ESP32: peso del contenido (sin el contenedor) y calidad. Se guarda tal como llega. | **Dispositivos** (estado, último contacto, última lectura y últimas 15 lecturas). En Inicio y Contenedores aparece el estado del sensor. | **No.** No crea pesajes, lotes ni movimientos. |
 | **Pesaje** | Lo registra una persona (administrador u operador) en **Registro**: bruto y tara; el neto lo calcula el servidor. | Historial, Lotes, Inicio y Tablero. | **Sí.** Crea un lote y suma a "Reciclable captado". |
 | **Pesaje con el peso del sensor** *(migración 0013, aplicada en Supabase el 30-11)* | En **Registro → «Peso del sensor»**, la persona elige el contenedor (material) de la estación del sensor y presiona «Registrar con el peso del sensor». El peso **no se escribe**: la base de datos lo toma de la última lectura estable. | Igual que un pesaje; en su detalle aparece «Confirmación de lectura IoT». | **Sí**, igual que un pesaje. La lectura sola sigue sin sumar nada. |
 | **Movimiento** | Traslado, despacho, reutilización, rechazo, ajuste (solo administrador) o corrección, registrado por una persona. | Lotes, Movimientos y Tablero. | Descuenta o traslada saldo. Nunca vuelve a sumar captación. |

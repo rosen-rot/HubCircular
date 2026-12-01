@@ -21,7 +21,7 @@ Con la plataforma vacía, registrar lecturas durante 10 minutos. La variación m
 
 ## 6.3 Tara del contenedor
 
-Con el contenedor vacío sobre la balanza, anotar su peso. En la plataforma, cada contenedor tiene una **tara de referencia** (pantalla Contenedores) que se propone al registrar un pesaje en **Registro**, donde el operador la confirma o corrige.
+Desde el firmware 1.1.0, el ESP32 descuenta el contenedor: toma el cero al encender con el contenedor vacío y envía solo el peso del contenido (decisión del 1-12). La tara de referencia sigue sirviendo para el registro manual: con el contenedor vacío sobre la balanza, anotar su peso. En la plataforma, cada contenedor tiene una **tara de referencia** (pantalla Contenedores) que se propone al registrar un pesaje en **Registro**, donde el operador la confirma o corrige.
 
 ## 6.4 Resultados del 30 de noviembre
 

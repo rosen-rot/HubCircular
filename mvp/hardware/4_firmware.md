@@ -48,7 +48,7 @@ Authorization: Bearer <token del dispositivo>
  "weightGrams":7340,"quality":"stable","firmwareVersion":"1.0.0"}
 ```
 
-* `weightGrams` es el peso en gramos **respecto del último cero (tara)**. Desde la versión 1.1.0, si la tara se hace con el basurero vacío, es el peso del **contenido**, sin el basurero. El acuerdo del 26-11 decía «peso total»: **hay que actualizarlo con el equipo de software** (en Registro, la tara del pesaje sería 0).
+* `weightGrams` es el peso en gramos **respecto del último cero (tara)**. Desde la versión 1.1.0, la tara se hace con el basurero vacío, así que es el peso del **contenido**, sin el basurero. **Decisión del equipo (1-12):** el ESP32 envía solo el peso del contenido; reemplaza el acuerdo del 26-11 («peso total»). En Registro, el pesaje con el peso del sensor usa tara 0.
 * `messageId` es un UUID aleatorio por lectura. Si el envío falla por red, por `429` o por `5xx`, **se reintenta con el mismo mensaje** (espera de 2 s a 60 s) y el servidor responde `202` con `duplicate: true` sin guardarlo dos veces. Ante otros errores (`401`, `403`, `400`), el mensaje se descarta y el LED parpadea lento.
 * `measuredAt` es **obligatorio**: la hora se obtiene por NTP y el ESP32 no envía hasta tenerla. El servidor también registra su propia hora de recepción.
 * El contrato es **estricto** (un campo extra se rechaza con `400`): la señal Wi-Fi (`rssiDbm`) no se envía, solo se muestra en el Monitor serie.

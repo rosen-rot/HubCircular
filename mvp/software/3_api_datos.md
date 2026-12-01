@@ -55,7 +55,7 @@ Idempotency-Key: <mismo valor que messageId>   (opcional)
 
 | Tema | Decisión |
 | :-- | :-- |
-| Qué peso envía el ESP32 | **Peso total** sobre la plataforma (contenedor + residuos). El cero se calibra con la plataforma vacía; la tara del contenedor la conoce la plataforma. **Propuesta para la feria (30-11, por confirmar con el equipo):** el firmware 1.1.0 hace la tara con el contenedor vacío al encender, así que envía el peso del **contenido**. El formato del mensaje no cambia. |
+| Qué peso envía el ESP32 | **Peso del contenido** (decisión del equipo, 1-12): el firmware 1.1.0 hace la tara con el contenedor vacío al encender, así que no incluye el contenedor. Reemplaza el acuerdo del 26-11 («peso total»). El formato del mensaje no cambia, y el pesaje con el peso del sensor usa tara 0. |
 | Cómo genera el ESP32 el `messageId` | **UUID aleatorio** por mensaje (generador por hardware del ESP32). No hace falta guardar un contador. |
 | Campo `rssiDbm` | **No** está en el contrato v1 (estricto: un campo extra da `400`). La señal se ve en el Monitor serie; agregarlo sería una v2. |
 | Hora (`measuredAt`) | Obligatoria, por NTP. |
