@@ -60,7 +60,7 @@ app/
 | **Base de datos** | Supabase, a la que llega Vercel. El hotspot solo necesita dar internet al ESP32 y al notebook del stand. |
 | **Plan B sin internet** | Notebook con `npm run build` y `npm run start -- -H 0.0.0.0 -p 3000`, PostgreSQL local (`app/scripts/windows/postgres-local.ps1`) y el ESP32 apuntando a `http://<IP del notebook>:3000` (puerto 3000 permitido en el firewall de Windows). |
 | **Hacer visible el Wi-Fi** | La pantalla **Dispositivos** muestra el estado (**En línea**, **Dato desactualizado** tras los minutos de tolerancia del dispositivo, 15 por defecto, **Sin datos aún** o **Revocado**), el último contacto ("hace 2 min") y las últimas lecturas. Se actualiza al recargar la página. La señal Wi-Fi (RSSI) no se envía: se ve solo en el Monitor serie. |
-| **Latido** | El ESP32 envía una lectura cada 30 s aunque no cambie el peso, para que el último contacto se mantenga al día. |
+| **Registro periódico (latido)** | Desde el firmware 1.2.0, el ESP32 envía una lectura cada 10 min aunque no cambie el peso (antes, cada 30 s). Mantiene al día el último contacto, que pasa a «Dato desactualizado» a los 15 min, y alimenta la vista **Acumulación**. |
 
 ---
 

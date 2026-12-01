@@ -305,6 +305,14 @@
 - **Historial cargado en Supabase** (30-11, con aprobación explícita del usuario): primero se simuló y luego se cargó con `CONFIRM_REMOTE_SEED`. Se creó `HUB-SIM-HISTORIAL` (revocado) y se insertaron 4.032 lecturas nuevas. No se crearon pesajes ni lotes.
 - Próxima acción: revisar `/acumulacion?origin=demo` en la web publicada; cargar el firmware 1.2.0 en el ESP32.
 
+## 2026-12-01 — Pruebas de punta a punta al día y P5 omitida
+- Agente / rama: Claude Code (a pedido de Débora) / `main`.
+- `tests/e2e/dispositivos.spec.ts`: la última lectura con `sensor_error` muestra un solo «—» (el peso), y la tabla de lecturas ya no muestra llenado ni distancia, que se quitaron en `a94d89c`. Era la falla registrada el 30-11 en `dispositivos.spec.ts:123`.
+- `tests/e2e/lotes-movimientos.spec.ts`: la revisión con axe de todas las pantallas del menú agrega `/acumulacion?origin=demo` y sube su límite a 120 s. Con 30 pantallas en dos anchos tarda unos 49 s, y el límite general de 30 s la cortaba. Cada pantalla carga en menos de 0,5 s; lo lento es el análisis de axe.
+- Pruebas (resultados reales, Windows 11, PostgreSQL 18 temporal en 54329, `DB_SSL=disable`): `tsc` sin errores; `eslint tests/e2e` sin errores; `next build` correcto; **Playwright 102/102 (4,1 min)**, con Acumulación sin violaciones de axe y sin desborde a 390 px.
+- Decisión del equipo: se omite la prueba P5 (conexión estable durante 1 hora). Con el registro cada 10 minutos del firmware 1.2.0, una hora deja muy pocas lecturas para que el porcentaje sea útil. La recepción sin pérdidas ni duplicados se evalúa con P1.
+- Documentos: el latido de 30 s pasa a registro periódico de 10 min en `hardware/1_objetivo_alcance.md`, `software/2_arquitectura.md` y `software/4_reglas_medicion.md`; `software/7_validacion.md` queda con Vitest 465/465, Playwright 102/102, la migración 0013 y sin P5.
+
 ## Plantilla para nuevos avances
 ### AAAA-MM-DD — [Título]
 - Agente / rama / commit:

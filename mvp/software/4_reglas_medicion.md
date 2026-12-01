@@ -18,7 +18,7 @@ La propia pantalla Dispositivos lo indica: *"Las lecturas de los sensores son da
 ### Reglas del pesaje con el peso del sensor (0013)
 
 * Solo sirve una lectura `stable`, con peso mayor que 0, recibida hace **menos de 5 minutos**, de un dispositivo vigente de la **misma estación** y del **mismo origen** (real o DEMO) que el contenedor elegido.
-* **Cada lectura se usa una sola vez** (índice único en `weighings.sensor_reading_id`). Para pesar otro objeto: retirar el anterior, esperar el cero y colocar el nuevo. El firmware solo envía una lectura nueva cuando el peso cambia en 50 g o más, o con el latido de cada 30 s.
+* **Cada lectura se usa una sola vez** (índice único en `weighings.sensor_reading_id`). Para pesar otro objeto: retirar el anterior, esperar el cero y colocar el nuevo. El firmware solo envía una lectura nueva cuando el peso cambia en 50 g o más, o con el registro periódico de cada 10 minutos (firmware 1.2.0).
 * La **tara es 0**: desde el firmware 1.1.0, la balanza se tara con el contenedor vacío, así que el peso del sensor ya es solo el material.
 * Mientras la balanza **no esté validada con una masa de referencia** (H-P1), el dispositivo se mantiene asociado a un contenedor **DEMO**. Así, sus pesajes quedan como DEMO y la pantalla avisa que el peso es referencial.
 * Medición recibida ≠ depósito confirmado: si el ESP32 envía muchas lecturas del mismo objeto, se crea **un** pesaje solo cuando la persona confirma.
@@ -28,7 +28,7 @@ La propia pantalla Dispositivos lo indica: *"Las lecturas de los sensores son da
 | Hardware (ESP32) | Software (servidor) |
 | :-- | :-- |
 | Leer la celda de carga y esperar a que la lectura se **estabilice**. | Validar el mensaje y la credencial del dispositivo. |
-| Enviar el peso solo si cambió, más un latido cada 30 s. | Guardar la lectura sin modificarla y actualizar el último contacto. |
+| Enviar el peso solo si cambió, más un registro periódico cada 10 min. | Guardar la lectura sin modificarla y actualizar el último contacto. |
 | — | Calcular el estado del sensor (en línea, desactualizado, sin datos o revocado). |
 
 ## 4.3 Acumulación estimada (vista «Acumulación», 30-11) y diseño no implementado

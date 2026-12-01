@@ -10,7 +10,7 @@ Construir un **contenedor inteligente** que mida el peso de los residuos y enví
 | :-- | :-- | :-- |
 | **H1** | Medir el peso | Celda de carga + HX711, calibrada con masas conocidas. |
 | **H2** | Estabilizar la lectura | El ESP32 solo informa el peso cuando la lectura se mantiene estable. |
-| **H3** | Enviar por Wi-Fi | `POST` a la [API de lecturas](../software/3_api_datos.md) cada vez que cambia el peso, más un latido cada 30 s. Sin calibrar, el peso se envía vacío y la lectura aparece como «Sin calibrar». |
+| **H3** | Enviar por Wi-Fi | `POST` a la [API de lecturas](../software/3_api_datos.md) cada vez que cambia el peso, más un registro periódico cada 10 min (firmware 1.2.0; antes, un latido cada 30 s). Sin calibrar, el peso se envía vacío y la lectura aparece como «Sin calibrar». |
 | **H4** | Contenedor físico | Contenedor sobre una plataforma rígida que transmite el peso a la celda. |
 
 ## 1.3 Qué incluye si queda tiempo

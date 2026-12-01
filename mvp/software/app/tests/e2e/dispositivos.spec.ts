@@ -120,14 +120,13 @@ test.describe("dispositivos e ingesta IoT (simulada)", () => {
     // La última lectura aceptada fue el sensor_error: sin valores, no «0 kg»
     const last = card.getByTestId("ultima-lectura");
     await expect(last).toContainText("Error de sensor");
-    await expect(last.getByText("—")).toHaveCount(3);
-    await expect(last).not.toContainText(/0 kg|0 mm|0,0 %/);
+    // Solo el peso queda vacío: la pantalla ya no muestra distancia ni llenado
+    await expect(last.getByText("—")).toHaveCount(1);
+    await expect(last).not.toContainText(/0 kg/);
     await expect(card).toContainText("1 con error de sensor");
     const table = page.getByTestId("tabla-lecturas");
     await expect(table).toContainText("E2E-ESP32-001");
     await expect(table).toContainText(/4[.,]250 kg/);
-    await expect(table).toContainText("65,0 %");
-    await expect(table).toContainText("180 mm");
     // Telemetría ≠ captación
     expect(await business()).toEqual(before);
   });

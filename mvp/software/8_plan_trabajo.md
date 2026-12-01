@@ -7,7 +7,7 @@ Alineado con el [plan del curso para las últimas semanas](../../bitácora/seman
 | **12 nov** | Primer avance concreto | Definición del MVP del software. | ✅ Solo documentación; el código partió el 18 de noviembre |
 | **19 nov** | Segundo avance | Plataforma web: sesión y roles, registro de pesajes, lotes, trazabilidad, tablero, descarga de datos y ayuda. Probada con datos ficticios. | ✅ Cumplido |
 | **26 nov** | Tercer avance | S7, S9 y S10: recepción de lecturas, pantalla Dispositivos con el estado del sensor, y simulador. Oportunidades de mejora. Publicación en Vercel. | ✅ Cumplido con datos simulados. S8 (ingresos automáticos) no se implementa, por decisión. Falta la prueba con el ESP32 real. |
-| **1 dic** | Antes de la feria | Conexión del ESP32 real con la balanza calibrada. Pruebas P1 a P5 (P4 y P5 en el hotspot de la feria). Ensayo del plan B (simulador y PostgreSQL local). Grabar el video fechado. | ⏳ |
+| **1 dic** | Antes de la feria | Conexión del ESP32 real con la balanza calibrada. Pruebas P1 a P4 (P4 en el hotspot de la feria; P5 se omitió). Ensayo del plan B (simulador y PostgreSQL local). Grabar el video fechado. | ⏳ |
 | **3 dic** | Ensayo del pitch (mañana) y Feria Capstone (14:00–16:30) | Versión congelada: sin cambios el día de la feria. | ⏳ |
 | **7 dic** | Informe final | Resultados de las pruebas, capturas y datos descargados de la feria. | ⏳ |
 | **10 dic** | Evaluación ante comisión | Demo de la plataforma y del contenedor. | ⏳ |

@@ -11,7 +11,7 @@ Se siguen los cinco pasos de validación vistos en la [clase 12](../../bitácora
 
 > La plataforma **no detecta bolsas por sí sola**: muestra cada lectura en Dispositivos, y el ingreso se registra con un pesaje en Registro ([regla vigente](../../bitácora/semana_16/6_regla_confirmacion.md)).
 
-Las pruebas de transmisión por Wi-Fi (tiempo de llegada y lecturas perdidas) son compartidas con el software: ver [P4 y P5](../software/7_validacion.md).
+Las pruebas de transmisión por Wi-Fi (lecturas perdidas o duplicadas y tiempo de llegada) son compartidas con el software: ver [P1 y P4](../software/7_validacion.md). La prueba de conexión estable (P5) se omitió: con un envío cada 10 minutos (firmware 1.2.0), una hora deja muy pocas lecturas para que el porcentaje sea útil. La recepción sin pérdidas ni duplicados se evalúa con P1.
 
 Los criterios son propuestos por el equipo y pueden ajustarse tras la primera prueba, justificando el cambio.
 
@@ -27,7 +27,6 @@ Pruebas hechas por Carlos Concha en el domicilio de un integrante del equipo y c
 | **H-P4** | ⏳ Pendiente | No había bolsas de peso conocido. |
 | **P1** (recepción) | 🟡 Parcial | 136 lecturas de HUB-ESP32-003 guardadas en 24 h y **0 duplicados**. Los 60 envíos registrados en el monitor serie recibieron HTTP 202; el resto no quedó registrado, así que el porcentaje de guardadas sobre enviadas está pendiente. |
 | **P4** (tiempo de llegada) | ⏳ Pendiente | Observación: el monitor serie registra el envío ≈ 1 s después de `measuredAt` (resolución de 1 s; relojes sin comparar). |
-| **P5** (estabilidad 1 h) | ⏳ Pendiente | — |
 
 **Evidencia:** captura de **Dispositivos** del 30 de noviembre con HUB-ESP32-003 «En línea», asociado al contenedor DEMO-Z01-EST01-PET, última lectura 0,968 kg (inestable), 136 lecturas en 24 h y sus últimas 15 lecturas. Es el ESP32 físico, no el simulador; el contenedor es DEMO porque la balanza no está validada.
 
