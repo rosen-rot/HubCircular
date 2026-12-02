@@ -8,7 +8,7 @@ El curso pide **3 integrantes en el stand y 2 en el pitch**. HubCircular tiene *
 
 | Rol | Integrantes | Qué hace |
 | :-- | :-- | :-- |
-| **Pitch de 5 minutos** | Fernanda López y Vicente Lizama | Fernanda abre, presenta la evidencia y cierra. Vicente explica cómo funciona y conduce la demostración ([guion](../semana_14/10_pitch_feria.md)). |
+| **Pitch de 2 minutos** | Fernanda López y Vicente Lizama | Fernanda abre, presenta los resultados y cierra. Vicente explica la solución y los próximos pasos ([guion](../semana_14/10_pitch_feria.md)). |
 | **Stand: software** | Carlos Concha | Explica la plataforma: Dispositivos, Registro con QR, Lotes y los indicadores. |
 | **Stand: proyecto y evidencia** | Débora Cáceres | Explica el problema, la metodología y los resultados de las pruebas. |
 
